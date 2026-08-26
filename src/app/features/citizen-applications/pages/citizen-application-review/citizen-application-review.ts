@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -20,6 +20,10 @@ import { ApplicationDetailsResponse } from '../../../../core/models/citizen-appl
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { DecisionDialog, DecisionDialogData } from './decision-dialog';
+import {
+  DocumentViewerDialog,
+  DocumentViewerData,
+} from '../../../applications/workflow-panel/document-viewer-dialog';
 @Component({
   selector: 'app-citizen-application-review',
   imports: [
@@ -45,7 +49,7 @@ import { DecisionDialog, DecisionDialogData } from './decision-dialog';
   templateUrl: './citizen-application-review.html',
   styleUrls: ['./citizen-application-review.scss'],
 })
-export class CitizenApplicationReview {
+export class CitizenApplicationReview implements OnInit {
   private readonly service = inject(CitizenApplicationService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
@@ -57,7 +61,6 @@ export class CitizenApplicationReview {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly submitting = signal(false);
-  protected readonly previewing = signal(false);
 
   protected readonly imageDocuments = computed(() =>
     (this.application()?.documents ?? []).filter((doc) =>
@@ -77,7 +80,7 @@ export class CitizenApplicationReview {
     )
   );
 
-  constructor() {
+  ngOnInit(): void {
     this.load();
   }
 
@@ -96,19 +99,29 @@ export class CitizenApplicationReview {
     });
   }
 
-  previewDocument(applicationId: string): void {
-    this.previewing.set(true);
-    this.service.downloadDocument(applicationId).subscribe({
-      next: (blob) => {
-        this.previewing.set(false);
-        const url = window.URL.createObjectURL(blob);
-        window.open(url, '_blank', 'noopener,noreferrer');
-        window.URL.revokeObjectURL(url);
-      },
-      error: () => {
-        this.previewing.set(false);
-        this.snackBar.open('Failed to load the document.', 'Close', { duration: 3000 });
-      },
+  previewDocument(doc: { id: string; originalFileName: string; contentType: string; bucketName?: string; objectName?: string; storageUrl?: string }): void {
+    let bucketName = doc.bucketName || 'citizen-docs';
+    let objectName = doc.objectName || '';
+    if (!objectName && doc.storageUrl) {
+      const url = doc.storageUrl.replace(/^https?:\/\/[^/]+\//, '');
+      const slashIdx = url.indexOf('/');
+      if (slashIdx > 0) {
+        bucketName = url.substring(0, slashIdx);
+        objectName = url.substring(slashIdx + 1);
+      }
+    }
+    const data: DocumentViewerData = {
+      id: doc.id,
+      fileName: doc.originalFileName,
+      contentType: doc.contentType,
+      objectName,
+      bucketName,
+    };
+    this.dialog.open(DocumentViewerDialog, {
+      data,
+      width: '90vw',
+      maxWidth: '1000px',
+      height: '80vh',
     });
   }
 

@@ -143,23 +143,61 @@
             </mat-card-header>
             <mat-card-content>
               <mat-list>
-                <mat-list-item>
-                  <mat-icon matListItemIcon>storefront</mat-icon>
-                  <span matListItemTitle>Business name</span>
-                  <span matListItemMeta>{{ data.businessName }}</span>
-                </mat-list-item>
-                <mat-divider />
-                <mat-list-item>
-                  <mat-icon matListItemIcon>category</mat-icon>
-                  <span matListItemTitle>Business type</span>
-                  <span matListItemMeta>{{ data.businessType }}</span>
-                </mat-list-item>
-                <mat-divider />
-                <mat-list-item>
-                  <mat-icon matListItemIcon>payments</mat-icon>
-                  <span matListItemTitle>Capital amount</span>
-                  <span matListItemMeta>{{ data.capitalAmount | number }}</span>
-                </mat-list-item>
+                @if (data.formType) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>category</mat-icon>
+                    <span matListItemTitle>Form type</span>
+                    <span matListItemMeta>{{ data.formType }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.travelPurpose) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>flight</mat-icon>
+                    <span matListItemTitle>Travel purpose</span>
+                    <span matListItemMeta>{{ data.travelPurpose }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.destinationCountry) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>public</mat-icon>
+                    <span matListItemTitle>Destination country</span>
+                    <span matListItemMeta>{{ data.destinationCountry }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.processingType) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>speed</mat-icon>
+                    <span matListItemTitle>Processing type</span>
+                    <span matListItemMeta>{{ data.processingType }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.businessName) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>storefront</mat-icon>
+                    <span matListItemTitle>Business name</span>
+                    <span matListItemMeta>{{ data.businessName }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.businessType) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>category</mat-icon>
+                    <span matListItemTitle>Business type</span>
+                    <span matListItemMeta>{{ data.businessType }}</span>
+                  </mat-list-item>
+                  <mat-divider />
+                }
+                @if (data.capitalAmount) {
+                  <mat-list-item>
+                    <mat-icon matListItemIcon>payments</mat-icon>
+                    <span matListItemTitle>Capital amount</span>
+                    <span matListItemMeta>{{ data.capitalAmount | number }}</span>
+                  </mat-list-item>
+                }
               </mat-list>
             </mat-card-content>
           </mat-card>
@@ -199,8 +237,7 @@
                       mat-icon-button
                       type="button"
                       aria-label="Preview {{ doc.originalFileName }}"
-                      [disabled]="previewing()"
-                      (click)="previewDocument(app.applicationId)"
+                      (click)="previewDocument(doc)"
                     >
                       <mat-icon>visibility</mat-icon>
                     </button>

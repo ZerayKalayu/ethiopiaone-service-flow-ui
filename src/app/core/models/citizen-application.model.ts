@@ -46,12 +46,19 @@ export interface UploadedDocument {
   contentType: string;
   size: number;
   storageUrl: string;
+  bucketName?: string;
+  objectName?: string;
 }
 
 export interface ServiceFormData {
-  businessName: string;
-  businessType: string;
-  capitalAmount: number;
+  formType?: string;
+  travelPurpose?: string;
+  destinationCountry?: string;
+  processingType?: string;
+  businessName?: string;
+  businessType?: string;
+  capitalAmount?: number;
+  [key: string]: unknown;
 }
 
 export interface ApplicationDetailsResponse {
