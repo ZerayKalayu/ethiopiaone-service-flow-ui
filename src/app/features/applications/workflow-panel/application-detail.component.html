@@ -1,0 +1,36 @@
+<div class="page">
+  <app-page-header
+    title="Workflow"
+    [subtitle]="referenceNumber()"
+    icon="account_tree"
+  >
+    <div pageHeaderActions>
+      <button mat-stroked-button type="button" [routerLink]="['/applications']">
+        <mat-icon>arrow_back</mat-icon>
+        Back to applications
+      </button>
+    </div>
+  </app-page-header>
+
+  @if (latestState; as workflow) {
+    <div class="detail-strip">
+      <div class="detail-strip__item">
+        <span class="detail-strip__label">Service</span>
+        <span class="detail-strip__value">{{ workflow.serviceName }}</span>
+      </div>
+      <div class="detail-strip__item">
+        <span class="detail-strip__label">Current status</span>
+        <span class="detail-strip__value">{{ workflow.currentStatus }}</span>
+      </div>
+      <div class="detail-strip__item">
+        <span class="detail-strip__label">Current step</span>
+        <span class="detail-strip__value">{{ workflow.currentStep }}</span>
+      </div>
+    </div>
+  }
+
+  <app-workflow-panel
+    [referenceNumber]="referenceNumber()"
+    (stateChanged)="onWorkflowStateChanged($event)"
+  ></app-workflow-panel>
+</div>

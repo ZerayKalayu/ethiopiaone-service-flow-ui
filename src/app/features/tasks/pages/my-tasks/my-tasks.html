@@ -1,0 +1,141 @@
+<div class="page">
+  <app-page-header title="My Tasks" subtitle="Worklist" icon="assignment">
+    <div pageHeaderActions>
+      <button mat-stroked-button type="button" (click)="loadTasks()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Refresh
+      </button>
+    </div>
+  </app-page-header>
+
+  <mat-card appearance="outlined" class="filter-card">
+    <mat-form-field class="filter-field" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Filter tasks</mat-label>
+      <input matInput placeholder="Search by task, application, applicant…" (input)="onFilterChange($any($event.target).value)" />
+      <mat-icon matPrefix>search</mat-icon>
+    </mat-form-field>
+    <span class="filter-count">{{ filteredTasks().length }} task(s)</span>
+  </mat-card>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <div class="list-state">
+      <mat-spinner diameter="40"></mat-spinner>
+    </div>
+  } @else if (error()) {
+    <div class="list-state">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="loadTasks()">Retry</button>
+    </div>
+  } @else if (filteredTasks().length === 0) {
+    <div class="list-state">
+      <mat-icon>inbox</mat-icon>
+      <p>No tasks found.</p>
+    </div>
+  } @else {
+    <mat-card appearance="outlined">
+      <div class="table-wrap">
+        <table mat-table [dataSource]="filteredTasks()" matSort>
+          <ng-container matColumnDef="taskName">
+            <th mat-header-cell *matHeaderCellDef>Task</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="task-name-cell">
+                <span class="task-name">{{ row.taskName }}</span>
+                <span class="task-element">{{ row.elementId }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="businessKey">
+            <th mat-header-cell *matHeaderCellDef>Application</th>
+            <td mat-cell *matCellDef="let row">
+              <code>{{ row.businessKey }}</code>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="applicantFullName">
+            <th mat-header-cell *matHeaderCellDef>Applicant</th>
+            <td mat-cell *matCellDef="let row">{{ row.applicantFullName || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="serviceName">
+            <th mat-header-cell *matHeaderCellDef>Service</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="service-cell">
+                <span>{{ row.serviceName || '—' }}</span>
+                @if (row.serviceCategory) {
+                  <span class="service-cat">{{ row.serviceCategory }}</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="requiredRole">
+            <th mat-header-cell *matHeaderCellDef>Required Role</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.requiredRole) {
+                <span class="role-badge" [class.role-match]="canClaim(row)">
+                  {{ row.requiredRole }}
+                </span>
+              } @else {
+                <span class="role-badge role-open">Any</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef>State</th>
+            <td mat-cell *matCellDef="let row">
+              <app-status-badge [status]="row.state" />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef>Created</th>
+            <td mat-cell *matCellDef="let row">{{ row.createdAt | date: 'MMM d, y, h:mm a' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.state === 'CREATED' && canClaim(row)) {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  [disabled]="claiming() === row.userTaskKey"
+                  (click)="claim(row)"
+                >
+                  @if (claiming() === row.userTaskKey) {
+                    <ng-container>
+                      <mat-icon>hourglass_top</mat-icon>
+                      Claiming…
+                    </ng-container>
+                  } @else {
+                    <ng-container>
+                      <mat-icon>person_add</mat-icon>
+                      Claim
+                    </ng-container>
+                  }
+                </button>
+              } @else if (row.state === 'CREATED') {
+                <span class="unauthorized-label">Requires {{ row.requiredRole }}</span>
+              } @else if (isMyTask(row)) {
+                <button mat-flat-button color="accent" type="button" (click)="openTask(row)">
+                  <mat-icon>open_in_new</mat-icon>
+                  Open
+                </button>
+              } @else {
+                <span class="assigned-label">Assigned to {{ row.assignee }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      </div>
+    </mat-card>
+  }
+</div>

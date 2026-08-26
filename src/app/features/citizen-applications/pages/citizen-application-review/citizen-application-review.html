@@ -1,0 +1,252 @@
+<div class="page">
+  <app-page-header
+    title="Application Review"
+    [subtitle]="referenceNumber()"
+    icon="rate_review"
+  >
+    <div pageHeaderActions>
+      <button mat-stroked-button type="button" [routerLink]="['/applications']">
+        <mat-icon>arrow_back</mat-icon>
+        Back to applications
+      </button>
+    </div>
+  </app-page-header>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <div class="review-state">
+      <mat-spinner diameter="44"></mat-spinner>
+    </div>
+  } @else if (error()) {
+    <div class="review-state">
+      <mat-icon color="warn">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (application(); as app) {
+    @if (submitting()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="review-layout">
+      <div class="review-main">
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Summary</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <mat-list>
+              <mat-list-item>
+                <mat-icon matListItemIcon>tag</mat-icon>
+                <span matListItemTitle>Reference number</span>
+                <span matListItemMeta><code>{{ app.referenceNumber }}</code></span>
+              </mat-list-item>
+              <mat-divider />
+              <mat-list-item>
+                <mat-icon matListItemIcon>business</mat-icon>
+                <span matListItemTitle>Service</span>
+                <span matListItemMeta>{{ app.serviceName }}</span>
+              </mat-list-item>
+              <mat-divider />
+              <mat-list-item>
+                <mat-icon matListItemIcon>category</mat-icon>
+                <span matListItemTitle>Category</span>
+                <span matListItemMeta>{{ app.serviceCategory }}</span>
+              </mat-list-item>
+              <mat-divider />
+              <mat-list-item>
+                <mat-icon matListItemIcon>flag</mat-icon>
+                <span matListItemTitle>Status</span>
+                <span matListItemMeta>
+                  <app-status-badge [status]="app.applicationStatus" />
+                </span>
+              </mat-list-item>
+              <mat-divider />
+              <mat-list-item>
+                <mat-icon matListItemIcon>event</mat-icon>
+                <span matListItemTitle>Submitted</span>
+                <span matListItemMeta>{{ app.submittedAt | date: 'MMM d, y, h:mm a' }}</span>
+              </mat-list-item>
+              <mat-divider />
+              <mat-list-item>
+                <mat-icon matListItemIcon>update</mat-icon>
+                <span matListItemTitle>Last updated</span>
+                <span matListItemMeta>{{ app.updatedAt | date: 'MMM d, y, h:mm a' }}</span>
+              </mat-list-item>
+            </mat-list>
+          </mat-card-content>
+        </mat-card>
+
+        @if (app.applicant; as applicant) {
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>Applicant</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list>
+                <mat-list-item>
+                  <mat-icon matListItemIcon>person</mat-icon>
+                  <span matListItemTitle>{{ applicant.fullName }}</span>
+                  <span matListItemLine>{{ applicant.fatherName }} {{ applicant.grandfatherName }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>wc</mat-icon>
+                  <span matListItemTitle>Gender</span>
+                  <span matListItemMeta>{{ applicant.gender }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>cake</mat-icon>
+                  <span matListItemTitle>Date of birth</span>
+                  <span matListItemMeta>{{ applicant.dateOfBirth }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>public</mat-icon>
+                  <span matListItemTitle>Nationality</span>
+                  <span matListItemMeta>{{ applicant.nationality }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>call</mat-icon>
+                  <span matListItemTitle>Phone</span>
+                  <span matListItemMeta>{{ applicant.phoneNumber }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>mail</mat-icon>
+                  <span matListItemTitle>Email</span>
+                  <span matListItemMeta>{{ applicant.email }}</span>
+                </mat-list-item>
+              </mat-list>
+
+              <h3 class="section-title address-title">
+                <mat-icon>place</mat-icon>
+                Address
+              </h3>
+              <div class="address-chips">
+                <mat-chip>Region: {{ applicant.region }}</mat-chip>
+                <mat-chip>Zone: {{ applicant.zone }}</mat-chip>
+                <mat-chip>Woreda: {{ applicant.woreda }}</mat-chip>
+                <mat-chip>Kebele: {{ applicant.kebele }}</mat-chip>
+                <mat-chip>House No: {{ applicant.houseNumber }}</mat-chip>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        @if (app.serviceFormData; as data) {
+          <mat-card appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>Service Form Data</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <mat-list>
+                <mat-list-item>
+                  <mat-icon matListItemIcon>storefront</mat-icon>
+                  <span matListItemTitle>Business name</span>
+                  <span matListItemMeta>{{ data.businessName }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>category</mat-icon>
+                  <span matListItemTitle>Business type</span>
+                  <span matListItemMeta>{{ data.businessType }}</span>
+                </mat-list-item>
+                <mat-divider />
+                <mat-list-item>
+                  <mat-icon matListItemIcon>payments</mat-icon>
+                  <span matListItemTitle>Capital amount</span>
+                  <span matListItemMeta>{{ data.capitalAmount | number }}</span>
+                </mat-list-item>
+              </mat-list>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+
+      <aside class="review-sidebar">
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Documents</mat-card-title>
+            <mat-card-subtitle>{{ app.documents.length }} uploaded</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (app.documents.length) {
+              <div class="document-list">
+                @for (doc of app.documents; track doc.id) {
+                  <div class="document-item">
+                    <div class="document-item__icon">
+                      @if (/\.(jpe?g|png|webp|gif)$/i.test(doc.originalFileName)) {
+                        <mat-icon>image</mat-icon>
+                      } @else if (/\.pdf$/i.test(doc.originalFileName)) {
+                        <mat-icon>picture_as_pdf</mat-icon>
+                      } @else {
+                        <mat-icon>description</mat-icon>
+                      }
+                    </div>
+                    <div class="document-item__info">
+                      <div class="document-item__name">{{ doc.originalFileName }}</div>
+                      <div class="document-item__meta">
+                        {{ doc.contentType }}
+                        @if (doc.size) {
+                          &middot; {{ doc.size / 1024 | number: '1.0-0' }} KB
+                        }
+                      </div>
+                    </div>
+                    <button
+                      mat-icon-button
+                      type="button"
+                      aria-label="Preview {{ doc.originalFileName }}"
+                      [disabled]="previewing()"
+                      (click)="previewDocument(app.applicationId)"
+                    >
+                      <mat-icon>visibility</mat-icon>
+                    </button>
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="documents-empty">No documents uploaded.</p>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="decision-card" appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Decision</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <p class="decision-card__hint">
+              Approve the application, or reject it with a reason. The decision is recorded in the
+              application history and forwarded to the citizen.
+            </p>
+          </mat-card-content>
+          <mat-card-actions class="decision-card__actions">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              [disabled]="submitting()"
+              (click)="openDecision('approve')"
+            >
+              <mat-icon>check_circle</mat-icon>
+              Approve
+            </button>
+            <button
+              mat-flat-button
+              color="warn"
+              type="button"
+              [disabled]="submitting()"
+              (click)="openDecision('reject')"
+            >
+              <mat-icon>cancel</mat-icon>
+              Reject
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      </aside>
+    </div>
+  }
+</div>

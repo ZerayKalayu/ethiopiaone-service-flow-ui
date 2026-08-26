@@ -1,0 +1,66 @@
+<section class="hero">
+  <div class="hero__content">
+    <span class="hero__eyebrow">Government Service Delivery Platform</span>
+    <h1 class="hero__title">Every citizen request,<br />one connected workflow.</h1>
+    <p class="hero__subtitle">
+      EthiopiaOne ServiceFlow connects citizen applications with government services —
+      from submission through verification, review and final issuance.
+    </p>
+    <div class="hero__actions">
+      <button mat-flat-button color="primary" type="button" [routerLink]="['/applications']">
+        <mat-icon>description</mat-icon>
+        Review applications
+      </button>
+      <button mat-stroked-button type="button" [routerLink]="['/dashboard']">
+        <mat-icon>dashboard</mat-icon>
+        View dashboard
+      </button>
+    </div>
+  </div>
+
+  <div class="hero__visual" aria-hidden="true">
+    <mat-icon class="hero__visual-icon">verified_user</mat-icon>
+    <mat-icon class="hero__visual-icon hero__visual-icon--accent">account_tree</mat-icon>
+    <mat-icon class="hero__visual-icon hero__visual-icon--tertiary">public</mat-icon>
+  </div>
+</section>
+
+<section class="features">
+  @for (feature of features; track feature.title) {
+    <mat-card class="feature-card" appearance="outlined">
+      <mat-card-header>
+        <div class="feature-card__icon">
+          <mat-icon>{{ feature.icon }}</mat-icon>
+        </div>
+        <mat-card-title>{{ feature.title }}</mat-card-title>
+        <mat-card-subtitle>{{ feature.description }}</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-actions>
+        <a mat-button color="primary" [routerLink]="[feature.route]">
+          {{ feature.cta }}
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  }
+</section>
+
+<section class="process">
+  <h2 class="section-title">How the service flow works</h2>
+  <div class="process__grid">
+    @for (step of steps; track step.title; let i = $index) {
+      <div class="process__step">
+        <div class="process__number">{{ i + 1 }}</div>
+        <div class="process__icon">
+          <mat-icon>{{ step.icon }}</mat-icon>
+        </div>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<footer class="home-footer">
+  EthiopiaOne ServiceFlow &copy; 2026
+</footer>

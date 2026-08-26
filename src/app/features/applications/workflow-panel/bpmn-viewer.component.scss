@@ -1,0 +1,51 @@
+.bpmn-card {
+  margin-bottom: 16px;
+
+  mat-card-header {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .bpmn-card__actions {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+  }
+}
+
+.bpmn-container {
+  width: 100%;
+  height: 450px;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  background: #fafafa;
+}
+
+.bpmn-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 450px;
+  gap: 12px;
+
+  p {
+    color: #666;
+    margin: 0;
+  }
+
+  &--error {
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+    }
+  }
+}

@@ -1,0 +1,83 @@
+@if (auth.isAuthenticated()) {
+  <mat-sidenav-container class="shell">
+    <mat-sidenav #sidenav class="shell__sidenav" mode="side" opened>
+      <mat-toolbar class="shell__brand" color="primary">
+        <app-logo [size]="36" />
+        <div class="shell__brand-text">
+          <span class="shell__brand-name">EthiopiaOne</span>
+          <span class="shell__brand-sub">ServiceFlow</span>
+        </div>
+      </mat-toolbar>
+
+      <mat-nav-list>
+        @for (item of navItems; track item.route) {
+          <a
+            mat-list-item
+            class="shell__nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="shell__nav-item--active"
+            [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+            (click)="sidenav.close()"
+          >
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            <span matListItemTitle>{{ item.label }}</span>
+          </a>
+        }
+      </mat-nav-list>
+
+      <div class="shell__sidenav-footer">
+        <div class="shell__user-card">
+          <div class="shell__avatar" [class]="roleBadgeClass">
+            {{ auth.userInitials() }}
+          </div>
+          <div class="shell__user-info">
+            <span class="shell__user-name">{{ auth.userDisplayName() }}</span>
+            <span class="shell__user-role">{{ roleLabel }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell__content">
+      <mat-toolbar class="shell__toolbar">
+        <button mat-icon-button (click)="sidenav.toggle()" aria-label="Toggle navigation">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <app-logo [size]="28" />
+        <span class="shell__title">
+          <span class="shell__title-main">EthiopiaOne</span>
+          <span class="shell__title-sub">Service Flow</span>
+        </span>
+        <span class="shell__spacer"></span>
+
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" aria-label="User menu">
+          <div class="shell__toolbar-avatar" [class]="roleBadgeClass">
+            {{ auth.userInitials() }}
+          </div>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <div class="shell__menu-header">
+            <strong>{{ auth.userDisplayName() }}</strong>
+            <span>{{ auth.currentUser()?.email }}</span>
+            <span class="shell__menu-role">{{ roleLabel }}</span>
+          </div>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="openChangePassword()">
+            <mat-icon>lock</mat-icon>
+            <span>Change password</span>
+          </button>
+          <button mat-menu-item (click)="auth.logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign out</span>
+          </button>
+        </mat-menu>
+      </mat-toolbar>
+
+      <main class="shell__main">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <router-outlet />
+}

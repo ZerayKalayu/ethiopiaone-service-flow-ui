@@ -1,0 +1,40 @@
+:host {
+  display: inline-flex;
+}
+
+.status-badge {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 999px;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &.success {
+    background: color-mix(in srgb, var(--mat-sys-tertiary) 16%, transparent);
+    color: color-mix(in srgb, var(--mat-sys-tertiary) 72%, black);
+  }
+
+  &.danger {
+    background: color-mix(in srgb, var(--mat-sys-error) 14%, transparent);
+    color: var(--mat-sys-error);
+  }
+
+  &.warning {
+    background: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent);
+    color: var(--mat-sys-primary);
+  }
+
+  &.info {
+    background: color-mix(in srgb, var(--mat-sys-secondary) 16%, transparent);
+    color: var(--mat-sys-on-secondary-container);
+  }
+
+  &.neutral {
+    background: color-mix(in srgb, var(--mat-sys-outline) 18%, transparent);
+    color: var(--mat-sys-on-surface-variant);
+  }
+}

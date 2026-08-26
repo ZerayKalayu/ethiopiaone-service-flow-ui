@@ -1,0 +1,110 @@
+<div class="login-shell">
+  <div class="login-left">
+    <div class="login-left__content">
+      <div class="login-left__brand">
+        <mat-icon class="login-left__logo">public</mat-icon>
+        <div>
+          <div class="login-left__brand-name">EthiopiaOne</div>
+          <div class="login-left__brand-sub">ServiceFlow</div>
+        </div>
+      </div>
+
+      <h1 class="login-left__title">
+        Government Service<br />Delivery Platform
+      </h1>
+      <p class="login-left__desc">
+        Connecting citizen applications with government services — from
+        submission through verification, review and final issuance.
+      </p>
+
+      <div class="login-left__features">
+        <div class="login-left__feature">
+          <mat-icon>shield</mat-icon>
+          <span>Secure &amp; compliant access control</span>
+        </div>
+        <div class="login-left__feature">
+          <mat-icon>hub</mat-icon>
+          <span>End-to-end workflow management</span>
+        </div>
+        <div class="login-left__feature">
+          <mat-icon>analytics</mat-icon>
+          <span>Real-time operational dashboard</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <mat-card class="login-card" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>
+          <h2 class="login-card__title">Sign in</h2>
+        </mat-card-title>
+        <mat-card-subtitle>
+          Enter your credentials to access the platform
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form class="login-form" (ngSubmit)="onLogin()">
+          <mat-form-field appearance="outline" class="login-form__field">
+            <mat-label>Username</mat-label>
+            <input
+              matInput
+              [value]="username()"
+              (input)="username.set($any($event.target).value)"
+              placeholder="Enter your username"
+              autocomplete="username"
+              autofocus
+            />
+            <mat-icon matPrefix>person</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="login-form__field">
+            <mat-label>Password</mat-label>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              [value]="password()"
+              (input)="password.set($any($event.target).value)"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+            <mat-icon matPrefix>lock</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="hidePassword.set(!hidePassword())">
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          @if (errorMessage()) {
+            <div class="login-form__error">
+              <mat-icon>error_outline</mat-icon>
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            class="login-form__submit"
+            [disabled]="isLoading()"
+          >
+            @if (isLoading()) {
+              <mat-spinner diameter="20"></mat-spinner>
+            } @else {
+              <ng-container>
+                <mat-icon>login</mat-icon>
+                Sign in
+              </ng-container>
+            }
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <p class="login-footer">
+      EthiopiaOne ServiceFlow &copy; 2026
+    </p>
+  </div>
+</div>

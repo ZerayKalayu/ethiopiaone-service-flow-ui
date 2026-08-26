@@ -1,0 +1,44 @@
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}
+
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.dialog-msg {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.dialog-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.decision-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.decision-label {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.decision-radio {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

@@ -1,0 +1,26 @@
+[33m>[39m Building...
+[32m√[39m Building...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m13.21 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m  [36m9.66 kB[39m[2m | [22m
+[32mchunk-VUJOFXKG.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m938 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m23.90 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-NW36GLPK.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m67.63 kB[39m[2m | [22m
+[32mchunk-24W3UIS6.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m60.23 kB[39m[2m | [22m
+[32mchunk-R32BFOWZ.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m37.55 kB[39m[2m | [22m
+[32mchunk-UBQ2IC3O.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m26.51 kB[39m[2m | [22m
+[32mchunk-TOHBCNR6.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m19.75 kB[39m[2m | [22m
+[32mchunk-DYSBVSPX.js[39m  [2m | [22m[2m-[22m                           [2m | [22m [36m13.40 kB[39m[2m | [22m
+[32mchunk-P4RQZ6RT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.80 kB[39m[2m | [22m
+[32mchunk-N4CLCYNV.js[39m  [2m | [22m[2mcitizen-applications-routes[22m [2m | [22m[36m481 bytes[39m[2m | [22m
+
+Application bundle generation complete. [12.098 seconds] - 2026-08-17T06:59:05.191Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+[1m[31mAn unhandled exception occurred: Port 4200 is already in use
+See "C:\Users\Yarez\AppData\Local\Temp\ng-1MaX5o\angular-errors.log" for further details.[39m[22m

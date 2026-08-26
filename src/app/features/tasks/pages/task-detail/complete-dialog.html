@@ -1,0 +1,36 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>check_circle</mat-icon>
+  Complete task
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-msg">
+    You are about to complete <strong>{{ data.taskName }}</strong>.
+  </p>
+
+  @if (requiresDecision) {
+    <div class="decision-group">
+      <label class="decision-label">{{ decisionLabel }}</label>
+      <mat-radio-group [(ngModel)]="decision" class="decision-radio">
+        <mat-radio-button [value]="true">{{ positiveLabel }}</mat-radio-button>
+        <mat-radio-button [value]="false">{{ negativeLabel }}</mat-radio-button>
+      </mat-radio-group>
+    </div>
+  } @else {
+    <p class="dialog-hint">No additional input is required for this task.</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="requiresDecision && decision === null"
+    (click)="confirm()"
+  >
+    <mat-icon>check</mat-icon>
+    Complete
+  </button>
+</mat-dialog-actions>

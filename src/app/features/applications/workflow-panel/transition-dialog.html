@@ -1,0 +1,51 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>swap_horiz</mat-icon>
+  {{ data.transition.label }}
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-msg">{{ data.transition.confirmMessage }}</p>
+
+  <div class="dialog-detail">
+    <div class="dialog-detail__row">
+      <span>From</span>
+      <span>{{ data.state.currentStatus | statusLabel }}</span>
+    </div>
+    <div class="dialog-detail__row">
+      <span>To</span>
+      <span class="dialog-detail__to">{{ data.transition.toStatus | statusLabel }}</span>
+    </div>
+    <div class="dialog-detail__row">
+      <span>Step</span>
+      <span>{{ data.transition.toStep | statusLabel }}</span>
+    </div>
+  </div>
+
+  @if (data.transition.requiresComment) {
+    <mat-form-field class="dialog-comment" subscriptSizing="dynamic">
+      <mat-label>Comment (required)</mat-label>
+      <textarea
+        matInput
+        rows="4"
+        [(ngModel)]="comment"
+        placeholder="Explain the reason for this action…"
+      ></textarea>
+      @if (!comment.trim()) {
+        <mat-hint class="hint-error">A comment is required for this action.</mat-hint>
+      }
+    </mat-form-field>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    [disabled]="data.transition.requiresComment && !comment.trim()"
+    (click)="confirm()"
+  >
+    Confirm
+  </button>
+</mat-dialog-actions>

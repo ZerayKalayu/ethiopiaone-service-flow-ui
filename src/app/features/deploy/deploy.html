@@ -1,0 +1,101 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Process Deployment</h1>
+      <p class="page-header__meta">
+        Deploy BPMN process models to the Camunda workflow engine
+      </p>
+    </div>
+  </div>
+
+  <mat-card
+    class="drop-zone"
+    [class.drop-zone--active]="isDragOver()"
+    [class.drop-zone--has-file]="selectedFile()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    appearance="outlined"
+  >
+    @if (isDeploying()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <div class="drop-zone__content">
+      @if (selectedFile()) {
+        <mat-icon class="drop-zone__icon drop-zone__icon--file">description</mat-icon>
+        <h3 class="drop-zone__title">{{ selectedFile()!.name }}</h3>
+        <p class="drop-zone__subtitle">
+          {{ (selectedFile()!.size / 1024).toFixed(1) }} KB — Ready to deploy
+        </p>
+        <div class="drop-zone__actions">
+          <button mat-flat-button color="primary" (click)="deploy()" [disabled]="isDeploying()">
+            <mat-icon>cloud_upload</mat-icon>
+            Deploy to Engine
+          </button>
+          <button mat-stroked-button (click)="clearFile()" [disabled]="isDeploying()">
+            <mat-icon>close</mat-icon>
+            Cancel
+          </button>
+        </div>
+      } @else {
+        <mat-icon class="drop-zone__icon">upload_file</mat-icon>
+        <h3 class="drop-zone__title">Drop a BPMN file here</h3>
+        <p class="drop-zone__subtitle">
+          or click to browse your files
+        </p>
+        <button mat-stroked-button color="primary" (click)="fileInput.click()">
+          <mat-icon>folder_open</mat-icon>
+          Browse files
+        </button>
+        <input
+          #fileInput
+          type="file"
+          accept=".bpmn,.xml"
+          hidden
+          (change)="onFileSelected($event)"
+        />
+      }
+    </div>
+  </mat-card>
+
+  <div class="deployed-list">
+    <h2 class="section-title">
+      <mat-icon>inventory_2</mat-icon>
+      Deployed Process Definitions
+    </h2>
+
+    @if (deployedProcesses().length === 0) {
+      <mat-card appearance="outlined" class="deployed-list__empty">
+        <mat-card-content>
+          <mat-icon>info</mat-icon>
+          <span>No process definitions deployed yet. Upload a BPMN file to get started.</span>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <div class="deployed-grid">
+        @for (def of deployedProcesses(); track def.id) {
+          <mat-card appearance="outlined" class="def-card">
+            <mat-card-header>
+              <div class="def-card__icon">
+                <mat-icon>account_tree</mat-icon>
+              </div>
+              <mat-card-title>{{ def.bpmnProcessId }}</mat-card-title>
+              <mat-card-subtitle>
+                Version {{ def.version }} &middot; {{ def.resourceName }}
+              </mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="def-card__meta">
+                <span class="def-card__badge">Key: {{ def.processDefinitionKey }}</span>
+                <span class="def-card__date">
+                  {{ def.deployedAt | date:'medium' }}
+                </span>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
+      </div>
+    }
+  </div>
+</div>

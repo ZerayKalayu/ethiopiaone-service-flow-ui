@@ -1,0 +1,169 @@
+<div class="page">
+  <app-page-header
+    title="Citizen Applications"
+    subtitle="Search, review and manage every submitted application"
+    icon="description"
+  >
+    <div pageHeaderActions>
+      <mat-chip class="count-chip">{{ totalElements() }} total</mat-chip>
+    </div>
+  </app-page-header>
+
+  <mat-card class="search-panel" appearance="outlined">
+    <mat-card-content>
+      <div class="search-panel__row">
+        <mat-form-field class="search-panel__field" subscriptSizing="dynamic">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            placeholder="Search by reference number, e.g. APP-2026-347342"
+            [value]="searchTerm()"
+            (input)="searchTerm.set($any($event.target).value)"
+            (keyup.enter)="search()"
+          />
+          @if (searchTerm()) {
+            <button matSuffix mat-icon-button type="button" aria-label="Clear search" (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="button" [disabled]="!searchTerm().trim() || searching()" (click)="search()">
+          @if (searching()) {
+            <mat-progress-spinner diameter="18" mode="indeterminate"></mat-progress-spinner>
+          } @else {
+            <mat-icon>search</mat-icon>
+          }
+          Track status
+        </button>
+      </div>
+
+      @if (searchResult(); as result) {
+        <div class="search-result">
+          <div class="search-result__info">
+            <code>{{ result.referenceNumber }}</code>
+            <app-status-badge [status]="result.applicationStatus" />
+          </div>
+          <div class="search-result__meta">
+            Last updated {{ result.updatedAt | date: 'MMM d, y, h:mm a' }}
+          </div>
+          <div class="search-result__actions">
+            <button mat-stroked-button type="button" (click)="review(result.referenceNumber)">
+              <mat-icon>rate_review</mat-icon>
+              Review
+            </button>
+            <button mat-stroked-button type="button" (click)="openWorkflow(result.referenceNumber)">
+              <mat-icon>account_tree</mat-icon>
+              Workflow
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (searchError()) {
+        <div class="search-error">
+          <mat-icon color="warn">error_outline</mat-icon>
+          {{ searchError() }}
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="list-panel" appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Applications</mat-card-title>
+      <mat-card-subtitle>
+        {{ totalElements() }} total &middot; page {{ currentPage() + 1 }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (loading()) {
+        <div class="list-state">
+          <mat-progress-spinner diameter="40" mode="indeterminate"></mat-progress-spinner>
+        </div>
+      } @else if (error()) {
+        <div class="list-state">
+          <mat-icon color="warn">error_outline</mat-icon>
+          <p>{{ error() }}</p>
+          <button mat-stroked-button type="button" (click)="loadPage(currentPage())">Retry</button>
+        </div>
+      } @else if (applications().length) {
+        <div class="table-wrap">
+          <table mat-table [dataSource]="applications()">
+            <ng-container matColumnDef="referenceNumber">
+              <th mat-header-cell *matHeaderCellDef>Reference</th>
+              <td mat-cell *matCellDef="let app">
+                <code>{{ app.referenceNumber }}</code>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="serviceName">
+              <th mat-header-cell *matHeaderCellDef>Service</th>
+              <td mat-cell *matCellDef="let app">{{ app.serviceName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="applicantName">
+              <th mat-header-cell *matHeaderCellDef>Applicant</th>
+              <td mat-cell *matCellDef="let app">{{ app.applicantName }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="applicationStatus">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let app">
+                <app-status-badge [status]="app.applicationStatus" />
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="submittedAt">
+              <th mat-header-cell *matHeaderCellDef>Submitted</th>
+              <td mat-cell *matCellDef="let app">{{ app.submittedAt | date: 'MMM d, y, h:mm a' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+              <td mat-cell *matCellDef="let app" class="actions-col">
+                <button
+                  mat-icon-button
+                  type="button"
+                  color="primary"
+                  (click)="review(app.referenceNumber)"
+                  [attr.aria-label]="'Review ' + app.referenceNumber"
+                >
+                  <mat-icon>rate_review</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="openWorkflow(app.referenceNumber)"
+                  [attr.aria-label]="'Workflow for ' + app.referenceNumber"
+                >
+                  <mat-icon>account_tree</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="totalElements()"
+          [pageSize]="pageSize()"
+          [pageIndex]="currentPage()"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          showFirstLastButtons
+          (page)="onPageChange($event)"
+        >
+        </mat-paginator>
+      } @else {
+        <div class="list-state">
+          <mat-icon>inbox</mat-icon>
+          <p>No applications found.</p>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

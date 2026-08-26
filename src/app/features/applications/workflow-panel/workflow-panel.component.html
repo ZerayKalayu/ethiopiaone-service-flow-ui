@@ -1,0 +1,185 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  <div class="workflow-state">
+    <p>Loading workflow state…</p>
+  </div>
+} @else if (error()) {
+  <div class="workflow-state">
+    <mat-icon color="warn">error_outline</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="loadWorkflowState()">Retry</button>
+  </div>
+} @else if (state(); as workflow) {
+  @if (transitioning()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-card appearance="outlined" class="workflow-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>account_tree</mat-icon>
+        Workflow
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ workflow.referenceNumber }} &middot; {{ workflow.serviceName }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div class="workflow-status-row">
+        <div class="workflow-status-row__item">
+          <span class="workflow-status-row__label">Current status</span>
+          <app-status-badge [status]="workflow.currentStatus" />
+        </div>
+        <div class="workflow-status-row__item">
+          <span class="workflow-status-row__label">Last updated</span>
+          <span class="workflow-status-row__value">
+            {{ workflow.updatedAt | date: 'MMM d, y, h:mm a' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="stepper" role="list" aria-label="Workflow steps">
+        @for (step of workflowSteps; track trackByStep($index, step)) {
+          @let status = getStepStatus($index);
+          <div class="stepper-step" [class]="status" role="listitem">
+            <div class="stepper-step__marker">
+              @if (status === 'completed') {
+                <mat-icon>check</mat-icon>
+              } @else {
+                <mat-icon>{{ step.icon }}</mat-icon>
+              }
+            </div>
+            <div class="stepper-step__body">
+              <div class="stepper-step__label">{{ step.label }}</div>
+              @if (status === 'current') {
+                <div class="stepper-step__sub">Current step</div>
+              }
+            </div>
+            @if (!$last) {
+              <div class="stepper-step__connector"></div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (!isTerminal()) {
+        @if (workflow.allowedTransitions.length) {
+          <div class="actions">
+            <span class="actions__label">Next steps</span>
+            <div class="actions__buttons">
+              @for (
+                transition of workflow.allowedTransitions;
+                track trackByTransition($index, transition)
+              ) {
+                <button
+                  mat-flat-button
+                  type="button"
+                  [color]="transition.buttonStyle === 'danger' ? 'warn' : 'primary'"
+                  [attr.data-style]="transition.buttonStyle"
+                  [disabled]="transitioning()"
+                  (click)="onActionClick(transition)"
+                >
+                  <mat-icon>arrow_forward</mat-icon>
+                  {{ transition.label }}
+                </button>
+              }
+            </div>
+          </div>
+        } @else {
+          <p class="no-actions">No further actions are available for this step.</p>
+        }
+      } @else {
+        <div class="terminal">
+          <mat-icon>flag</mat-icon>
+          <span>This application is in a final state.</span>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <app-bpmn-viewer [applicationNumber]="referenceNumber()" />
+
+  @if (documents().length) {
+    <mat-card appearance="outlined" class="documents-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>attach_file</mat-icon>
+          Attached Documents
+        </mat-card-title>
+        <mat-card-subtitle>
+          {{ documents().length }} file{{ documents().length > 1 ? 's' : '' }}
+        </mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-list>
+          @for (doc of documents(); track trackByDocument($index, doc)) {
+            <mat-list-item class="document-item" (click)="viewDocument(doc)">
+              <button mat-icon-button matListItemStart class="document-item__icon">
+                @if (doc.contentType?.includes('pdf')) {
+                  <mat-icon color="warn">picture_as_pdf</mat-icon>
+                } @else if (doc.contentType?.startsWith('image/')) {
+                  <mat-icon color="primary">image</mat-icon>
+                } @else {
+                  <mat-icon>description</mat-icon>
+                }
+              </button>
+              <span matListItemTitle>{{ doc.originalFileName }}</span>
+              <span matListItemLine>
+                {{ doc.contentType }} &middot; {{ formatFileSize(doc.size) }}
+              </span>
+              <button mat-icon-button matListItemEnd matTooltip="View document" (click)="viewDocument(doc); $event.stopPropagation()">
+                <mat-icon>open_in_new</mat-icon>
+              </button>
+            </mat-list-item>
+          }
+        </mat-list>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  @if (workflow.history.length) {
+    <mat-card appearance="outlined" class="history-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>history</mat-icon>
+          History
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="timeline">
+          @for (entry of workflow.history; track trackByHistory($index, entry)) {
+            <div class="timeline-entry">
+              <div class="timeline-entry__marker" [class]="entry.outcome.toLowerCase()">
+                @if (entry.outcome === 'REJECTED' || entry.outcome === 'FAILED') {
+                  <mat-icon>close</mat-icon>
+                } @else if (entry.outcome === 'COMPLETED' || entry.outcome === 'APPROVED') {
+                  <mat-icon>check</mat-icon>
+                } @else {
+                  <mat-icon>chevron_right</mat-icon>
+                }
+              </div>
+              <div class="timeline-entry__body">
+                <div class="timeline-entry__head">
+                  <span class="timeline-entry__title">{{ entry.step | statusLabel }}</span>
+                  <span class="timeline-entry__time">
+                    {{ entry.changedAt | date: 'MMM d, y, h:mm a' }}
+                  </span>
+                </div>
+                <div class="timeline-entry__sub">
+                  {{ entry.fromStatus | statusLabel }}
+                  <mat-icon>arrow_right_alt</mat-icon>
+                  {{ entry.toStatus | statusLabel }}
+                  &middot; by {{ entry.changedBy }}
+                </div>
+                @if (entry.comment) {
+                  <div class="timeline-entry__comment">“{{ entry.comment }}”</div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+}

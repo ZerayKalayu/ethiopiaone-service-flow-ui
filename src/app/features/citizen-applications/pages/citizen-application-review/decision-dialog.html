@@ -1,0 +1,43 @@
+<h2 mat-dialog-title class="dialog-title" [class]="data.decision">
+  <mat-icon>{{ data.decision === 'approve' ? 'check_circle' : 'cancel' }}</mat-icon>
+  {{ data.decision === 'approve' ? 'Approve application' : 'Reject application' }}
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-msg">
+    Confirm the {{ data.decision === 'approve' ? 'approval' : 'rejection' }} of
+    <code>{{ data.referenceNumber }}</code>.
+  </p>
+
+  <div class="dialog-status">
+    <span>Current status</span>
+    <app-status-badge [status]="data.currentStatus" />
+  </div>
+
+  <mat-form-field class="dialog-comment" subscriptSizing="dynamic">
+    <mat-label>{{ data.decision === 'approve' ? 'Approval note' : 'Rejection reason' }}</mat-label>
+    <textarea
+      matInput
+      rows="4"
+      [(ngModel)]="comment"
+      [required]="data.decision === 'reject'"
+      placeholder="Explain the reason for this decision…"
+    ></textarea>
+    @if (data.decision === 'reject' && !comment.trim()) {
+      <mat-hint class="hint-error">A rejection reason is required.</mat-hint>
+    }
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+  <button
+    mat-flat-button
+    type="button"
+    [color]="data.decision === 'approve' ? 'primary' : 'warn'"
+    [disabled]="data.decision === 'reject' && !comment.trim()"
+    (click)="confirm()"
+  >
+    {{ data.decision === 'approve' ? 'Approve' : 'Reject' }}
+  </button>
+</mat-dialog-actions>

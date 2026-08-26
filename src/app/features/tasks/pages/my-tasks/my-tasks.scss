@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+.filter-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 8px 16px !important;
+}
+
+.filter-field {
+  flex: 1;
+  max-width: 480px;
+}
+
+.filter-count {
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.task-name-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.task-name {
+  font-weight: 500;
+}
+
+.task-element {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.service-cell {
+  display: flex;
+  flex-direction: column;
+}
+
+.service-cat {
+  font-size: 11px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.assigned-label {
+  font-size: 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+}
+
+.unauthorized-label {
+  font-size: 12px;
+  color: var(--mat-sys-error);
+  font-style: italic;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+
+  &.role-match {
+    background: color-mix(in srgb, var(--mat-sys-primary) 15%, transparent);
+    color: var(--mat-sys-primary);
+  }
+
+  &.role-open {
+    background: color-mix(in srgb, var(--mat-sys-tertiary) 15%, transparent);
+    color: var(--mat-sys-tertiary);
+  }
+}
+
+.list-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 16px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+  }
+}

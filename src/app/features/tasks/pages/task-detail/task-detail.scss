@@ -1,0 +1,157 @@
+:host {
+  display: block;
+}
+
+.detail-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 16px;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    opacity: 0.6;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 960px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.detail-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  mat-card-title {
+    font-size: 16px;
+  }
+}
+
+.detail-sidebar {
+  position: sticky;
+  top: 0;
+}
+
+.meta-bold {
+  font-weight: 600;
+}
+
+.meta-unassigned {
+  font-style: italic;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.action-card {
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 16px 16px;
+
+    button {
+      flex: 1;
+      min-width: 140px;
+    }
+  }
+}
+
+.action-hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.terminal-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mat-sys-tertiary) 10%, transparent);
+  font-weight: 500;
+
+  mat-icon {
+    color: var(--mat-sys-tertiary);
+  }
+}
+
+.auto-claiming {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mat-sys-primary);
+}
+
+.flow-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
+  font-size: 13px;
+  color: var(--mat-sys-primary);
+}
+
+.flow-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mat-sys-tertiary) 10%, transparent);
+
+  mat-icon {
+    color: var(--mat-sys-tertiary);
+    flex-shrink: 0;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.flow-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
+  font-weight: 500;
+
+  mat-icon {
+    color: var(--mat-sys-primary);
+  }
+}

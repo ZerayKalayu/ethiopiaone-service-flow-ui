@@ -1,0 +1,100 @@
+<app-page-header
+  title="Operational Dashboard"
+  subtitle="Live overview of citizen applications across the service flow"
+  icon="dashboard"
+>
+</app-page-header>
+
+@if (dashboard.isLoading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (dashboard.errorMessage()) {
+  <mat-card class="dashboard-error" appearance="outlined">
+    <mat-card-content>
+      <mat-icon color="warn">error_outline</mat-icon>
+      {{ dashboard.errorMessage() }}
+      <button mat-stroked-button type="button" (click)="dashboard.load()">Retry</button>
+    </mat-card-content>
+  </mat-card>
+}
+
+@if (!dashboard.isLoading() && !dashboard.errorMessage()) {
+  <div class="kpi-grid">
+    @for (kpi of kpis; track kpi.label) {
+      <mat-card class="kpi-card" [class]="toneClass(kpi.tone)" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-card__icon">
+            <mat-icon>{{ kpi.icon }}</mat-icon>
+          </div>
+          <div class="kpi-card__value">{{ kpi.value() }}</div>
+          <div class="kpi-card__label">{{ kpi.label }}</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <div class="dashboard-grid">
+    <mat-card class="panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Status distribution</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (dashboard.statusDistribution().length) {
+          <div class="status-bars">
+            @for (stat of dashboard.statusDistribution(); track stat.status) {
+              <div class="status-bar">
+                <div class="status-bar__row">
+                  <app-status-badge [status]="stat.status" />
+                  <span class="status-bar__count">{{ stat.count }}</span>
+                </div>
+                <div class="status-bar__track">
+                  <div
+                    class="status-bar__fill"
+                    [style.width.%]="(stat.count / maxStatusCount()) * 100"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="panel-empty">No applications loaded yet.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Recent applications</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (dashboard.recentApplications().length) {
+          <mat-nav-list>
+            @for (app of dashboard.recentApplications(); track app.referenceNumber) {
+              <a mat-list-item [routerLink]="['/applications', app.referenceNumber, 'review']">
+                <mat-icon matListItemIcon>description</mat-icon>
+                <span matListItemTitle>{{ app.serviceName }}</span>
+                <span matListItemLine>
+                  <code>{{ app.referenceNumber }}</code>
+                  &middot; {{ app.applicantName }}
+                </span>
+                <span matListItemMeta>
+                  <app-status-badge [status]="app.applicationStatus" />
+                </span>
+              </a>
+              <mat-divider />
+            }
+          </mat-nav-list>
+        } @else {
+          <p class="panel-empty">No recent applications.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions align="end">
+        <a mat-button color="primary" [routerLink]="['/applications']">
+          View all applications
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+}
