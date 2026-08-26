@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { Logo } from '../../shared/components/logo/logo';
 
 interface Feature {
   icon: string;
@@ -14,7 +15,7 @@ interface Feature {
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, MatCardModule, MatIconModule, MatButtonModule],
+  imports: [RouterLink, MatCardModule, MatIconModule, MatButtonModule, Logo],
   templateUrl: './home.html',
   styleUrls: ['./home.scss'],
 })

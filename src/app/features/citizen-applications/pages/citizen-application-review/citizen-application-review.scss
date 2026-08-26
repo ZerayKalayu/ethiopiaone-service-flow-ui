@@ -114,21 +114,85 @@
   padding: 8px 0;
 }
 
-.decision-card {
-  &__hint {
-    margin: 0;
+.workflow-card {
+  &__status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+  }
+
+  &__label {
     font-size: 13px;
-    line-height: 1.5;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  &__section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 16px 0 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--mat-sys-on-surface);
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  &__tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__task {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--mat-sys-surface-container);
+    border: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  &__task-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__task-name {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  &__task-meta {
+    font-size: 11px;
     color: var(--mat-sys-on-surface-variant);
   }
 
   &__actions {
     display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 8px;
     padding: 0 16px 16px;
 
-    button {
-      flex: 1;
+    a {
+      width: 100%;
     }
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 12px;
+    text-align: center;
+    color: var(--mat-sys-on-surface-variant);
   }
 }

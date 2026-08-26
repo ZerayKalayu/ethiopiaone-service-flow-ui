@@ -1,5 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -47,6 +47,7 @@ export class MyTasksPage implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly currentUser = computed(() => this.authService.currentUser()?.username ?? '');
 
@@ -71,6 +72,10 @@ export class MyTasksPage implements OnInit {
   protected readonly filteredTasks = signal<WorkflowTaskWorklistItem[]>([]);
 
   ngOnInit(): void {
+    const appFilter = this.route.snapshot.queryParamMap.get('application');
+    if (appFilter) {
+      this.filter.set(appFilter);
+    }
     this.loadTasks();
   }
 

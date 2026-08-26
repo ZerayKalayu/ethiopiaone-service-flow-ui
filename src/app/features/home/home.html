@@ -61,6 +61,89 @@
   </div>
 </section>
 
-<footer class="home-footer">
-  EthiopiaOne ServiceFlow &copy; 2026
+<footer class="site-footer">
+  <div class="site-footer__main">
+    <div class="site-footer__brand">
+      <div class="site-footer__brand-row">
+        <app-logo [size]="40" />
+        <div class="site-footer__brand-text">
+          <span class="site-footer__brand-name">EthiopiaOne</span>
+          <span class="site-footer__brand-sub">ServiceFlow</span>
+        </div>
+      </div>
+      <p class="site-footer__tagline">
+        The new horizon of government service delivery — connecting every citizen
+        request to a transparent, efficient, and auditable workflow.
+      </p>
+      <div class="site-footer__social">
+        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
+          <mat-icon>public</mat-icon>
+        </a>
+        <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
+          <mat-icon>tag</mat-icon>
+        </a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <mat-icon>work</mat-icon>
+        </a>
+        <a href="mailto:info@ethiopiaone.gov.et" aria-label="Email">
+          <mat-icon>mail</mat-icon>
+        </a>
+      </div>
+    </div>
+
+    <div class="site-footer__links">
+      <div class="site-footer__col">
+        <h4>Platform</h4>
+        <a routerLink="/applications">Citizen Applications</a>
+        <a routerLink="/dashboard">Dashboard</a>
+        <a routerLink="/tasks">My Tasks</a>
+        <a routerLink="/deploy">Deploy Workflows</a>
+      </div>
+
+      <div class="site-footer__col">
+        <h4>Government Services</h4>
+        <a href="https://mesobcenter.et" target="_blank" rel="noopener">MESOB Center</a>
+        <a href="https://juice.gov.et" target="_blank" rel="noopener">Justice & Immigration</a>
+        <a href="https://mot.gov.et" target="_blank" rel="noopener">Transport & Logistics</a>
+        <a href="https://moh.gov.et" target="_blank" rel="noopener">Ministry of Health</a>
+      </div>
+
+      <div class="site-footer__col">
+        <h4>Legal</h4>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+        <a href="#">Accessibility Statement</a>
+        <a href="#">Citizen Charter</a>
+      </div>
+
+      <div class="site-footer__col">
+        <h4>Contact</h4>
+        <div class="site-footer__contact-item">
+          <mat-icon>place</mat-icon>
+          <span>Addis Ababa, Ethiopia</span>
+        </div>
+        <div class="site-footer__contact-item">
+          <mat-icon>call</mat-icon>
+          <span>+251 11 123 4567</span>
+        </div>
+        <div class="site-footer__contact-item">
+          <mat-icon>mail</mat-icon>
+          <span>info&#64;ethiopiaone.gov.et</span>
+        </div>
+        <div class="site-footer__contact-item">
+          <mat-icon>schedule</mat-icon>
+          <span>Mon – Fri, 8:00 AM – 6:00 PM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <span>&copy; 2026 EthiopiaOne ServiceFlow. All rights reserved.</span>
+    <span class="site-footer__bottom-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Sitemap</a>
+    </span>
+  </div>
 </footer>

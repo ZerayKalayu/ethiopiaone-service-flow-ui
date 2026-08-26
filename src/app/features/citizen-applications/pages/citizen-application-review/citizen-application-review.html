@@ -24,10 +24,6 @@
       <button mat-stroked-button type="button" (click)="load()">Retry</button>
     </div>
   } @else if (application(); as app) {
-    @if (submitting()) {
-      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-    }
-
     <div class="review-layout">
       <div class="review-main">
         <mat-card appearance="outlined">
@@ -250,37 +246,59 @@
           </mat-card-content>
         </mat-card>
 
-        <mat-card class="decision-card" appearance="outlined">
+        <mat-card class="workflow-card" appearance="outlined">
           <mat-card-header>
-            <mat-card-title>Decision</mat-card-title>
+            <mat-card-title>Workflow Status</mat-card-title>
+            <mat-card-subtitle>Current application status</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
-            <p class="decision-card__hint">
-              Approve the application, or reject it with a reason. The decision is recorded in the
-              application history and forwarded to the citizen.
-            </p>
+            <div class="workflow-card__status-row">
+              <span class="workflow-card__label">Status</span>
+              <app-status-badge [status]="app.applicationStatus" />
+            </div>
+            <mat-divider />
+            <div class="workflow-card__status-row">
+              <span class="workflow-card__label">Service</span>
+              <span>{{ app.serviceName }}</span>
+            </div>
+
+            @if (openTasks().length) {
+              <mat-divider />
+              <h4 class="workflow-card__section-title">
+                <mat-icon>pending_actions</mat-icon>
+                Pending Tasks ({{ openTasks().length }})
+              </h4>
+              <div class="workflow-card__tasks">
+                @for (task of openTasks(); track task.userTaskKey) {
+                  <div class="workflow-card__task">
+                    <div class="workflow-card__task-info">
+                      <span class="workflow-card__task-name">{{ task.taskName }}</span>
+                      <span class="workflow-card__task-meta">
+                        Created {{ task.createdAt | date: 'MMM d, y, h:mm a' }}
+                        @if (task.assignee) {
+                          &middot; Assigned to {{ task.assignee }}
+                        }
+                      </span>
+                    </div>
+                    <app-status-badge [status]="task.state" />
+                  </div>
+                }
+              </div>
+            }
           </mat-card-content>
-          <mat-card-actions class="decision-card__actions">
-            <button
+          <mat-card-actions class="workflow-card__actions">
+            <a
               mat-flat-button
               color="primary"
-              type="button"
-              [disabled]="submitting()"
-              (click)="openDecision('approve')"
+              [routerLink]="['/tasks']"
+              [queryParams]="{ application: app.referenceNumber }"
             >
-              <mat-icon>check_circle</mat-icon>
-              Approve
-            </button>
-            <button
-              mat-flat-button
-              color="warn"
-              type="button"
-              [disabled]="submitting()"
-              (click)="openDecision('reject')"
-            >
-              <mat-icon>cancel</mat-icon>
-              Reject
-            </button>
+              <mat-icon>assignment</mat-icon>
+              Go to My Tasks
+            </a>
+            <p class="workflow-card__hint">
+              Claim and complete the workflow tasks for this application.
+            </p>
           </mat-card-actions>
         </mat-card>
       </aside>

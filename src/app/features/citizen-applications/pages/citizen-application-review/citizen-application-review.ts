@@ -6,20 +6,20 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatListModule } from '@angular/material/list';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { CitizenApplicationService } from '../../../../core/services/citizen-application.service';
-import { ApplicationDetailsResponse } from '../../../../core/models/citizen-application.model';
+import { TaskService } from '../../../../core/services/task.service';
+import {
+  ApplicationDetailsResponse,
+  UploadedDocument,
+} from '../../../../core/models/citizen-application.model';
+import { WorkflowTaskDetail } from '../../../../core/models/task.model';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
-import { DecisionDialog, DecisionDialogData } from './decision-dialog';
 import {
   DocumentViewerDialog,
   DocumentViewerData,
@@ -35,13 +35,9 @@ import {
     MatButtonModule,
     MatProgressSpinnerModule,
     MatProgressBarModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatTabsModule,
     MatListModule,
     MatDividerModule,
     MatChipsModule,
-    MatSnackBarModule,
     MatDialogModule,
     PageHeader,
     StatusBadge,
@@ -51,16 +47,16 @@ import {
 })
 export class CitizenApplicationReview implements OnInit {
   private readonly service = inject(CitizenApplicationService);
-  private readonly snackBar = inject(MatSnackBar);
+  private readonly taskService = inject(TaskService);
   private readonly dialog = inject(MatDialog);
 
   /** Bound from the `:referenceNumber` route parameter. */
   readonly referenceNumber = input.required<string>();
 
   protected readonly application = signal<ApplicationDetailsResponse | null>(null);
+  protected readonly openTasks = signal<WorkflowTaskDetail[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal('');
-  protected readonly submitting = signal(false);
 
   protected readonly imageDocuments = computed(() =>
     (this.application()?.documents ?? []).filter((doc) =>
@@ -91,6 +87,7 @@ export class CitizenApplicationReview implements OnInit {
       next: (application) => {
         this.application.set(application);
         this.loading.set(false);
+        this.loadTasks();
       },
       error: () => {
         this.error.set('Failed to load the application details.');
@@ -99,7 +96,14 @@ export class CitizenApplicationReview implements OnInit {
     });
   }
 
-  previewDocument(doc: { id: string; originalFileName: string; contentType: string; bucketName?: string; objectName?: string; storageUrl?: string }): void {
+  private loadTasks(): void {
+    this.taskService.getApplicationTasks(this.referenceNumber()).subscribe({
+      next: (tasks) => this.openTasks.set(tasks),
+      error: () => {},
+    });
+  }
+
+  previewDocument(doc: UploadedDocument): void {
     let bucketName = doc.bucketName || 'citizen-docs';
     let objectName = doc.objectName || '';
     if (!objectName && doc.storageUrl) {
@@ -122,55 +126,6 @@ export class CitizenApplicationReview implements OnInit {
       width: '90vw',
       maxWidth: '1000px',
       height: '80vh',
-    });
-  }
-
-  openDecision(decision: 'approve' | 'reject'): void {
-    const current = this.application();
-    if (!current || this.submitting()) return;
-
-    const data: DecisionDialogData = {
-      decision,
-      referenceNumber: current.referenceNumber,
-      currentStatus: current.applicationStatus,
-    };
-
-    const dialogRef = this.dialog.open(DecisionDialog, {
-      data,
-      width: '460px',
-    });
-
-    dialogRef.afterClosed().subscribe((comment: string | undefined) => {
-      if (comment === undefined) return;
-      this.submitDecision(decision, comment);
-    });
-  }
-
-  private submitDecision(decision: 'approve' | 'reject', comment: string): void {
-    const application = this.application();
-    if (!application) return;
-
-    this.submitting.set(true);
-    const request = { comment };
-    const operation =
-      decision === 'approve'
-        ? this.service.approveApplicationStatus(application.referenceNumber, request)
-        : this.service.rejectApplicationStatus(application.referenceNumber, request);
-
-    operation.subscribe({
-      next: (updated) => {
-        this.application.set({ ...application, applicationStatus: updated.applicationStatus });
-        this.submitting.set(false);
-        this.snackBar.open(
-          `Application ${decision === 'approve' ? 'approved' : 'rejected'}`,
-          'Close',
-          { duration: 3000 }
-        );
-      },
-      error: () => {
-        this.submitting.set(false);
-        this.snackBar.open('The decision could not be saved.', 'Close', { duration: 4000 });
-      },
     });
   }
 }

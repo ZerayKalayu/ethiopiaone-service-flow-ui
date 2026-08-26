@@ -11,7 +11,7 @@
   <mat-card appearance="outlined" class="filter-card">
     <mat-form-field class="filter-field" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Filter tasks</mat-label>
-      <input matInput placeholder="Search by task, application, applicant…" (input)="onFilterChange($any($event.target).value)" />
+      <input matInput placeholder="Search by task, application, applicant…" [value]="filter()" (input)="onFilterChange($any($event.target).value)" />
       <mat-icon matPrefix>search</mat-icon>
     </mat-form-field>
     <span class="filter-count">{{ filteredTasks().length }} task(s)</span>
