@@ -161,6 +161,47 @@
             </mat-card-actions>
           </mat-card>
         }
+
+        @if (application(); as acc) {
+          <mat-card class="notes-card" appearance="outlined">
+            <mat-card-header>
+              <mat-card-title>Conversation &amp; correction notes</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              @if (notes().length === 0) {
+                <p class="notes-empty">No notes or comments yet.</p>
+              } @else {
+                <div class="notes-thread">
+                  @for (note of notes(); track note.id) {
+                    <div class="note-item" [class.note-highlight]="note.noteType !== 'COMMENT'">
+                      <mat-icon class="note-icon">{{ noteIcon(note.noteType) }}</mat-icon>
+                      <div class="note-body">
+                        <div class="note-head">
+                          <span class="note-author">{{ note.author }}</span>
+                          <span class="note-author-role">{{ note.authorRole }}</span>
+                          <span class="note-date">{{ note.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+                        </div>
+                        <span class="note-type-label">{{ note.noteType }}</span>
+                        <p class="note-text">{{ note.body }}</p>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+
+              @if (acc.applicationStatus === 'INFORMATION_REQUESTED') {
+                <div class="correction-banner">
+                  <mat-icon>assignment_return</mat-icon>
+                  <span>
+                    Correction requested by {{ acc.correctionRequestedBy ?? 'an officer' }}
+                    ({{ acc.correctionCount ?? 0 }}/{{ acc.maxCorrections ?? 3 }}):
+                    <strong>{{ acc.correctionMessage }}</strong>
+                  </span>
+                </div>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
       </div>
 
       <aside class="detail-sidebar">
@@ -247,6 +288,27 @@
               >
                 <mat-icon>check_circle</mat-icon>
                 Complete task
+              </button>
+            }
+            @if (canResubmit()) {
+              <button
+                mat-flat-button
+                color="accent"
+                type="button"
+                [disabled]="resubmitting()"
+                (click)="resubmit()"
+              >
+                @if (resubmitting()) {
+                  <ng-container>
+                    <mat-icon>hourglass_top</mat-icon>
+                    Resubmitting…
+                  </ng-container>
+                } @else {
+                  <ng-container>
+                    <mat-icon>send</mat-icon>
+                    Resubmit application
+                  </ng-container>
+                }
               </button>
             }
             @if (nextTask()) {

@@ -15,7 +15,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { TaskService } from '../../../../core/services/task.service';
 import { AuthService } from '../../../../core/services/auth.service';
 import { CitizenApplicationService } from '../../../../core/services/citizen-application.service';
-import { WorkflowTaskDetail } from '../../../../core/models/task.model';
+import { WorkflowTaskDetail, TaskNote } from '../../../../core/models/task.model';
 import { ApplicationDetailsResponse } from '../../../../core/models/citizen-application.model';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
@@ -65,6 +65,9 @@ export class TaskDetailPage implements OnInit, OnDestroy {
   protected readonly processCompleted = signal(false);
   protected readonly nextTask = signal<WorkflowTaskDetail | null>(null);
 
+  protected readonly notes = signal<TaskNote[]>([]);
+  protected readonly resubmitting = signal(false);
+
   private get currentUser(): string {
     return this.authService.currentUser()?.username ?? '';
   }
@@ -100,6 +103,7 @@ export class TaskDetailPage implements OnInit, OnDestroy {
         this.task.set(task);
         this.loading.set(false);
         this.loadApplication(task.businessKey);
+        this.loadNotes(task.businessKey);
         if (task.state === 'CREATED') {
           this.autoClaim();
         }
@@ -108,6 +112,13 @@ export class TaskDetailPage implements OnInit, OnDestroy {
         this.error.set('Failed to load task.');
         this.loading.set(false);
       },
+    });
+  }
+
+  private loadNotes(applicationNumber: string): void {
+    this.taskService.getNotes(applicationNumber).subscribe({
+      next: (notes) => this.notes.set(notes),
+      error: () => {},
     });
   }
 
@@ -158,31 +169,48 @@ export class TaskDetailPage implements OnInit, OnDestroy {
     if (!t) return;
 
     const dialogRef = this.dialog.open(CompleteDialog, {
-      width: '460px',
+      width: '480px',
       data: { taskName: t.taskName, elementId: t.elementId },
     });
 
-    dialogRef.afterClosed().subscribe((result: { variables?: Record<string, unknown> } | undefined) => {
+    dialogRef.afterClosed().subscribe((result: {
+      variables?: Record<string, unknown>;
+      decision?: 'APPROVE' | 'RETURN_FOR_CORRECTION' | 'REJECT';
+      correctionReason?: string;
+    } | undefined) => {
       if (result === undefined) return;
-      this.complete(result.variables);
+      this.completeByElement(result.variables, result.decision, result.correctionReason);
     });
   }
 
-  private complete(variables?: Record<string, unknown>): void {
+  private completeByElement(
+    variables?: Record<string, unknown>,
+    decision?: 'APPROVE' | 'RETURN_FOR_CORRECTION' | 'REJECT',
+    correctionReason?: string
+  ): void {
+    const t = this.task();
+    if (!t) return;
     this.completing.set(true);
-    const key = Number(this.userTaskKey());
-    this.taskService.completeTask(key, { variables, changedBy: this.currentUser }).subscribe({
-      next: (updated) => {
-        this.task.set(updated);
-        this.completing.set(false);
-        this.snackBar.open('Task completed.', 'Close', { duration: 3000 });
-        this.startPolling();
-      },
-      error: () => {
-        this.completing.set(false);
-        this.snackBar.open('Failed to complete task.', 'Close', { duration: 3000 });
-      },
-    });
+    this.taskService
+      .completeTaskByElement(t.businessKey, t.elementId, {
+        variables,
+        changedBy: this.currentUser,
+        decision,
+        correctionReason,
+      })
+      .subscribe({
+        next: (updated) => {
+          this.task.set(updated);
+          this.completing.set(false);
+          this.snackBar.open('Task completed.', 'Close', { duration: 3000 });
+          this.loadNotes(t.businessKey);
+          this.startPolling();
+        },
+        error: () => {
+          this.completing.set(false);
+          this.snackBar.open('Failed to complete task.', 'Close', { duration: 3000 });
+        },
+      });
   }
 
   private startPolling(): void {
@@ -261,5 +289,58 @@ export class TaskDetailPage implements OnInit, OnDestroy {
   viewApplication(): void {
     const key = this.task()?.businessKey;
     if (key) this.router.navigate(['/applications', key, 'review']);
+  }
+
+  /**
+   * Citizen-facing resubmission. Visible on the Citizen_Resubmit task when the
+   * application is awaiting correction (INFORMATION_REQUESTED). Completes the
+   * engine task to route the instance back to the originating step.
+   */
+  canResubmit(): boolean {
+    const t = this.task();
+    const app = this.application();
+    if (!t || !app) return false;
+    if (t.elementId !== 'Citizen_Resubmit') return false;
+    if (t.state !== 'ASSIGNED') return false;
+    return app.applicationStatus === 'INFORMATION_REQUESTED'
+        || app.applicationStatus === 'UNDER_REVIEW';
+  }
+
+  resubmit(): void {
+    const t = this.task();
+    const app = this.application();
+    if (!t || !app || this.resubmitting()) return;
+    this.resubmitting.set(true);
+    this.taskService
+      .citizenResubmit(t.businessKey, {
+        username: this.currentUser,
+        returnTo: 'REVIEW',
+        message: undefined,
+      })
+      .subscribe({
+        next: () => {
+          this.resubmitting.set(false);
+          this.snackBar.open('Application resubmitted for review.', 'Close', { duration: 3000 });
+          this.loadNotes(t.businessKey);
+          this.load();
+        },
+        error: () => {
+          this.resubmitting.set(false);
+          this.snackBar.open('Resubmission failed.', 'Close', { duration: 3000 });
+        },
+      });
+  }
+
+  isCitizen(): boolean {
+    return this.authService.userRole() === 'CITIZEN';
+  }
+
+  noteIcon(type: string): string {
+    switch (type) {
+      case 'CORRECTION_REQUEST': return 'assignment_late';
+      case 'RESUBMISSION': return 'send';
+      case 'SYSTEM': return 'info';
+      default: return 'comment';
+    }
   }
 }

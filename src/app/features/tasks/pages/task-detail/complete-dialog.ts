@@ -2,8 +2,12 @@ import { Component, inject } from '@angular/core';
 import { MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatRadioModule } from '@angular/material/radio';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
+
+export type OfficerDecision = 'APPROVE' | 'RETURN_FOR_CORRECTION' | 'REJECT';
 
 export interface CompleteDialogData {
   taskName: string;
@@ -12,6 +16,8 @@ export interface CompleteDialogData {
 
 export interface CompleteDialogResult {
   variables?: Record<string, unknown>;
+  decision?: OfficerDecision;
+  correctionReason?: string;
 }
 
 @Component({
@@ -20,7 +26,9 @@ export interface CompleteDialogResult {
     MatDialogModule,
     MatButtonModule,
     MatIconModule,
-    MatRadioModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
     FormsModule,
   ],
   templateUrl: './complete-dialog.html',
@@ -30,8 +38,14 @@ export class CompleteDialog {
   private readonly dialogRef = inject(MatDialogRef<CompleteDialog, CompleteDialogResult>);
   readonly data = inject<CompleteDialogData>(MAT_DIALOG_DATA);
 
-  decision: boolean | null = null;
+  decision: OfficerDecision | null = null;
+  correctionReason = '';
 
+  /**
+   * Whether this task carries a review decision (Approve / Return / Reject)
+   * rather than a simple forward action. At these elements an officer must
+   * pick one of the three outcomes.
+   */
   get requiresDecision(): boolean {
     return this.data.elementId === 'Activity_1272mt7'
         || this.data.elementId === 'Activity_0pay001'
@@ -40,41 +54,65 @@ export class CompleteDialog {
 
   get decisionLabel(): string {
     if (this.data.elementId === 'Activity_1272mt7') {
-      return 'Documents valid?';
+      return 'Documents review';
     }
     if (this.data.elementId === 'Activity_0pay001') {
-      return 'Payment verified?';
+      return 'Payment verification';
     }
     if (this.data.elementId === 'Activity_0l9am06') {
-      return 'Approve application?';
+      return 'Supervisor decision';
     }
     return '';
   }
 
-  get positiveLabel(): string {
-    if (this.data.elementId === 'Activity_1272mt7') return 'Valid';
-    if (this.data.elementId === 'Activity_0pay001') return 'Valid';
-    if (this.data.elementId === 'Activity_0l9am06') return 'Approve';
-    return 'Yes';
+  get confirmLabel(): string {
+    if (this.decision === 'APPROVE') return 'Approve / Forward';
+    if (this.decision === 'REJECT') return 'Reject';
+    return 'Complete';
   }
 
-  get negativeLabel(): string {
-    if (this.data.elementId === 'Activity_1272mt7') return 'Invalid';
-    if (this.data.elementId === 'Activity_0pay001') return 'Invalid';
-    if (this.data.elementId === 'Activity_0l9am06') return 'Reject';
-    return 'No';
+  get confirmIcon(): string {
+    if (this.decision === 'RETURN_FOR_CORRECTION') return 'assignment_return';
+    if (this.decision === 'REJECT') return 'block';
+    return 'check';
+  }
+
+  get reasonRequired(): boolean {
+    return this.decision === 'RETURN_FOR_CORRECTION';
+  }
+
+  get canConfirm(): boolean {
+    if (!this.requiresDecision) return true;
+    if (this.decision === null) return false;
+    if (this.reasonRequired && !this.correctionReason.trim()) return false;
+    return true;
+  }
+
+  private rejectionVariableKey(): string {
+    if (this.data.elementId === 'Activity_0pay001') return 'paymentValid';
+    if (this.data.elementId === 'Activity_0l9am06') return 'approved';
+    return 'docValid';
   }
 
   confirm(): void {
-    const variables: Record<string, unknown> = {};
-    if (this.data.elementId === 'Activity_1272mt7') {
-      variables['docValid'] = this.decision === true;
-    } else if (this.data.elementId === 'Activity_0pay001') {
-      variables['paymentValid'] = this.decision === true;
-    } else if (this.data.elementId === 'Activity_0l9am06') {
-      variables['approved'] = this.decision === true;
+    if (!this.canConfirm) return;
+
+    // For decision tasks, the boolean variable reflects the "approve" state.
+    // RETURN_FOR_CORRECTION and REJECT are both negative outcomes; the backend
+    // maps decision='RETURN_FOR_CORRECTION' to the correction loop and
+    // decision='REJECT' to a terminal rejection.
+    if (this.requiresDecision && this.decision !== null) {
+      const variables: Record<string, unknown> = {};
+      variables[this.rejectionVariableKey()] = this.decision === 'APPROVE';
+      this.dialogRef.close({
+        variables,
+        decision: this.decision,
+        correctionReason: this.correctionReason.trim() || undefined,
+      });
+      return;
     }
-    this.dialogRef.close({ variables });
+
+    this.dialogRef.close({ variables: {}, decision: this.decision ?? undefined });
   }
 
   cancel(): void {

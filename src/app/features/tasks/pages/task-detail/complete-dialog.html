@@ -11,10 +11,32 @@
   @if (requiresDecision) {
     <div class="decision-group">
       <label class="decision-label">{{ decisionLabel }}</label>
-      <mat-radio-group [(ngModel)]="decision" class="decision-radio">
-        <mat-radio-button [value]="true">{{ positiveLabel }}</mat-radio-button>
-        <mat-radio-button [value]="false">{{ negativeLabel }}</mat-radio-button>
-      </mat-radio-group>
+      <mat-form-field appearance="outline" class="decision-select" subscriptSizing="dynamic">
+        <mat-select [(ngModel)]="decision" placeholder="Choose a decision">
+          <mat-option value="APPROVE">Approve / Forward</mat-option>
+          <mat-option value="RETURN_FOR_CORRECTION">Return for correction</mat-option>
+          <mat-option value="REJECT">Reject (terminal)</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      @if (decision === 'RETURN_FOR_CORRECTION') {
+        <mat-form-field appearance="outline" class="reason-field">
+          <mat-label>Reason for correction (required)</mat-label>
+          <textarea
+            matInput
+            rows="3"
+            [(ngModel)]="correctionReason"
+            placeholder="e.g. The uploaded photo is missing / unclear. Please re-upload a clear passport photo."
+          ></textarea>
+        </mat-form-field>
+      }
+
+      @if (decision === 'REJECT') {
+        <p class="dialog-hint warn-hint">
+          This is a final rejection. The applicant will not be able to correct
+          and resubmit this application.
+        </p>
+      }
     </div>
   } @else {
     <p class="dialog-hint">No additional input is required for this task.</p>
@@ -27,10 +49,10 @@
     mat-flat-button
     color="primary"
     type="button"
-    [disabled]="requiresDecision && decision === null"
+    [disabled]="!canConfirm"
     (click)="confirm()"
   >
-    <mat-icon>check</mat-icon>
-    Complete
+    <mat-icon>{{ confirmIcon }}</mat-icon>
+    {{ confirmLabel }}
   </button>
 </mat-dialog-actions>

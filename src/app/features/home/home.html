@@ -1,65 +1,219 @@
-<section class="hero">
-  <div class="hero__content">
-    <span class="hero__eyebrow">Government Service Delivery Platform</span>
-    <h1 class="hero__title">Every citizen request,<br />one connected workflow.</h1>
-    <p class="hero__subtitle">
-      EthiopiaOne ServiceFlow connects citizen applications with government services —
-      from submission through verification, review and final issuance.
-    </p>
-    <div class="hero__actions">
-      <button mat-flat-button color="primary" type="button" [routerLink]="['/applications']">
-        <mat-icon>description</mat-icon>
-        Review applications
-      </button>
-      <button mat-stroked-button type="button" [routerLink]="['/dashboard']">
-        <mat-icon>dashboard</mat-icon>
-        View dashboard
-      </button>
-    </div>
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="#" aria-label="EthiopiaOne ServiceFlow home">
+      <app-logo [size]="40" />
+      <span class="site-header__brand-text">
+        <span class="site-header__brand-name">EthiopiaOne</span>
+        <span class="site-header__brand-sub">ServiceFlow</span>
+      </span>
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      @for (link of navLinks; track link.label) {
+        <a class="site-header__link" [href]="link.href">{{ link.label }}</a>
+      }
+    </nav>
+
+    <a class="site-header__signin" routerLink="/login">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+        <path d="M11 7 6 12l5 5M6 12h12" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      Sign in
+    </a>
   </div>
+</header>
 
-  <div class="hero__visual" aria-hidden="true">
-    <mat-icon class="hero__visual-icon">verified_user</mat-icon>
-    <mat-icon class="hero__visual-icon hero__visual-icon--accent">account_tree</mat-icon>
-    <mat-icon class="hero__visual-icon hero__visual-icon--tertiary">public</mat-icon>
-  </div>
-</section>
-
-<section class="features">
-  @for (feature of features; track feature.title) {
-    <mat-card class="feature-card" appearance="outlined">
-      <mat-card-header>
-        <div class="feature-card__icon">
-          <mat-icon>{{ feature.icon }}</mat-icon>
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero__inner">
+      <div class="hero__copy">
+        <span class="hero__eyebrow">Government Service Delivery Platform</span>
+        <h1 class="hero__title">
+          Every public service,
+          <span class="hero__title-accent">one connected workflow.</span>
+        </h1>
+        <p class="hero__subtitle">
+          EthiopiaOne ServiceFlow connects citizens with government agencies — from submission through
+          verification, review and final issuance — on a modern, transparent and auditable workflow engine.
+        </p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" routerLink="/login">
+            Get started
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+          <a class="btn btn--ghost" href="#platform">Explore the platform</a>
         </div>
-        <mat-card-title>{{ feature.title }}</mat-card-title>
-        <mat-card-subtitle>{{ feature.description }}</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-actions>
-        <a mat-button color="primary" [routerLink]="[feature.route]">
-          {{ feature.cta }}
-          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
-        </a>
-      </mat-card-actions>
-    </mat-card>
-  }
-</section>
-
-<section class="process">
-  <h2 class="section-title">How the service flow works</h2>
-  <div class="process__grid">
-    @for (step of steps; track step.title; let i = $index) {
-      <div class="process__step">
-        <div class="process__number">{{ i + 1 }}</div>
-        <div class="process__icon">
-          <mat-icon>{{ step.icon }}</mat-icon>
-        </div>
-        <h3>{{ step.title }}</h3>
-        <p>{{ step.description }}</p>
       </div>
-    }
-  </div>
-</section>
+
+      <div class="hero__diagram" aria-hidden="false">
+        <div class="engine">
+          <span class="engine__chip">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+              <rect x="5" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.6" />
+              <path d="M9.5 9.5v5M14.5 9.5v5M12 7.5v9" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" />
+            </svg>
+            Powered by workflow engine
+          </span>
+
+          <ol class="engine__flow">
+            @for (step of flowSteps; track step.label) {
+              <li class="engine__node" [class.engine__node--gold]="step.accent === 'gold'">
+                <div class="engine__node-dot">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.7" />
+                    <circle cx="12" cy="12" r="3" fill="currentColor" />
+                  </svg>
+                </div>
+                <div class="engine__node-text">
+                  <span class="engine__node-label">{{ step.label }}</span>
+                  <span class="engine__node-sub">{{ step.sub }}</span>
+                </div>
+              </li>
+            }
+          </ol>
+
+          <span class="engine__token" aria-hidden="true"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform -->
+  <section class="section" id="platform">
+    <div class="section__inner">
+      <div class="section__heading">
+        <span class="section__eyebrow">Platform</span>
+        <h2 class="section__title">Purpose-built for citizen services</h2>
+        <p class="section__lead">
+          A complete workflow platform that models, routes and tracks every public service end to end.
+        </p>
+      </div>
+      <div class="card-grid">
+        @for (item of platformItems; track item.title) {
+          <article class="card">
+            <div class="card__icon">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.6" />
+                <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.6" />
+              </svg>
+            </div>
+            <h3 class="card__title">{{ item.title }}</h3>
+            <p class="card__text">{{ item.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Government Services -->
+  <section class="section section--alt" id="services">
+    <div class="section__inner">
+      <div class="section__heading">
+        <span class="section__eyebrow">Government Services</span>
+        <h2 class="section__title">Public services on one platform</h2>
+        <p class="section__lead">
+          Every public authority can expose its services through EthiopiaOne ServiceFlow without bespoke software.
+        </p>
+      </div>
+      <div class="service-grid">
+        @for (service of services; track service.title) {
+          <article class="service-card">
+            <div class="service-card__icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                <path d="M12 7v5l3 3" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+            <h3 class="service-card__title">{{ service.title }}</h3>
+            <p class="service-card__text">{{ service.description }}</p>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Legal -->
+  <section class="section" id="legal">
+    <div class="section__inner">
+      <div class="section__heading">
+        <span class="section__eyebrow">Legal</span>
+        <h2 class="section__title">Trust, compliance &amp; transparency</h2>
+        <p class="section__lead">
+          We hold citizen data to the highest legal and ethical standards.
+        </p>
+      </div>
+      <div class="legal-grid">
+        @for (item of legalItems; track item.title) {
+          <a class="legal-card" href="#legal" aria-label="{{ item.title }}">
+            <div class="legal-card__icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+                <rect x="5" y="3" width="14" height="18" rx="2" stroke="currentColor" stroke-width="1.6" />
+                <path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3 class="legal-card__title">{{ item.title }}</h3>
+            <p class="legal-card__text">{{ item.description }}</p>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section section--alt" id="contact">
+    <div class="section__inner">
+      <div class="section__heading">
+        <span class="section__eyebrow">Contact</span>
+        <h2 class="section__title">Talk to the team</h2>
+        <p class="section__lead">
+          Have a question, an integration request, or want to bring your agency onto the platform? Reach out.
+        </p>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="mailto:info@ethiopiaone.gov.et">
+          <div class="contact-card__icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6" />
+              <path d="m3 7 9 6 9-6" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3 class="contact-card__title">Email us</h3>
+          <p class="contact-card__text">info&#64;ethiopiaone.gov.et</p>
+        </a>
+        <a class="contact-card" href="tel:+251111234567">
+          <div class="contact-card__icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+              <path d="M4 5a1 1 0 0 1 1-1h3l1.5 4-2 1.5a12 12 0 0 0 5 5l1.5-2 4 1.5v3a1 1 0 0 1-1 1A15 15 0 0 1 4 5Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h3 class="contact-card__title">Call us</h3>
+          <p class="contact-card__text">+251 11 123 4567</p>
+        </a>
+        <div class="contact-card">
+          <div class="contact-card__icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+              <path d="M12 21s-8-5.3-8-11a8 8 0 0 1 16 0c0 5.7-8 11-8 11Z"
+                stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+              <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </div>
+          <h3 class="contact-card__title">Visit us</h3>
+          <p class="contact-card__text">Addis Ababa, Ethiopia</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
 
 <footer class="site-footer">
   <div class="site-footer__main">
@@ -72,68 +226,42 @@
         </div>
       </div>
       <p class="site-footer__tagline">
-        The new horizon of government service delivery — connecting every citizen
-        request to a transparent, efficient, and auditable workflow.
+        The new horizon of government service delivery — connecting every citizen request to a
+        transparent, efficient, and auditable workflow.
       </p>
-      <div class="site-footer__social">
-        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-          <mat-icon>public</mat-icon>
-        </a>
-        <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter">
-          <mat-icon>tag</mat-icon>
-        </a>
-        <a href="https://linkedin.com" target="_blank" rel="noopener" aria-label="LinkedIn">
-          <mat-icon>work</mat-icon>
-        </a>
-        <a href="mailto:info@ethiopiaone.gov.et" aria-label="Email">
-          <mat-icon>mail</mat-icon>
-        </a>
-      </div>
     </div>
 
     <div class="site-footer__links">
       <div class="site-footer__col">
         <h4>Platform</h4>
-        <a routerLink="/applications">Citizen Applications</a>
-        <a routerLink="/dashboard">Dashboard</a>
-        <a routerLink="/tasks">My Tasks</a>
-        <a routerLink="/deploy">Deploy Workflows</a>
+        <a routerLink="/login">Citizen Applications</a>
+        <a routerLink="/login">Operational Dashboard</a>
+        <a routerLink="/login">Workflow Management</a>
+        <a routerLink="/login">Task Management</a>
       </div>
 
       <div class="site-footer__col">
         <h4>Government Services</h4>
-        <a href="https://mesobcenter.et" target="_blank" rel="noopener">MESOB Center</a>
-        <a href="https://juice.gov.et" target="_blank" rel="noopener">Justice & Immigration</a>
-        <a href="https://mot.gov.et" target="_blank" rel="noopener">Transport & Logistics</a>
-        <a href="https://moh.gov.et" target="_blank" rel="noopener">Ministry of Health</a>
+        <a href="#services">Immigration</a>
+        <a href="#services">Business Registration</a>
+        <a href="#services">Civil Registration</a>
+        <a href="#services">Transport &amp; Logistics</a>
       </div>
 
       <div class="site-footer__col">
         <h4>Legal</h4>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Terms &amp; Conditions</a>
-        <a href="#">Accessibility Statement</a>
-        <a href="#">Citizen Charter</a>
+        <a href="#legal">Privacy Policy</a>
+        <a href="#legal">Terms &amp; Conditions</a>
+        <a href="#legal">Accessibility Statement</a>
+        <a href="#legal">Citizen Charter</a>
       </div>
 
       <div class="site-footer__col">
         <h4>Contact</h4>
-        <div class="site-footer__contact-item">
-          <mat-icon>place</mat-icon>
-          <span>Addis Ababa, Ethiopia</span>
-        </div>
-        <div class="site-footer__contact-item">
-          <mat-icon>call</mat-icon>
-          <span>+251 11 123 4567</span>
-        </div>
-        <div class="site-footer__contact-item">
-          <mat-icon>mail</mat-icon>
-          <span>info&#64;ethiopiaone.gov.et</span>
-        </div>
-        <div class="site-footer__contact-item">
-          <mat-icon>schedule</mat-icon>
-          <span>Mon – Fri, 8:00 AM – 6:00 PM</span>
-        </div>
+        <a href="mailto:info@ethiopiaone.gov.et">info&#64;ethiopiaone.gov.et</a>
+        <a href="tel:+251111234567">+251 11 123 4567</a>
+        <a href="#contact">Addis Ababa, Ethiopia</a>
+        <a href="#contact">Mon – Fri, 8:00 AM – 6:00 PM</a>
       </div>
     </div>
   </div>
@@ -141,8 +269,8 @@
   <div class="site-footer__bottom">
     <span>&copy; 2026 EthiopiaOne ServiceFlow. All rights reserved.</span>
     <span class="site-footer__bottom-links">
-      <a href="#">Privacy</a>
-      <a href="#">Terms</a>
+      <a href="#legal">Privacy</a>
+      <a href="#legal">Terms</a>
       <a href="#">Sitemap</a>
     </span>
   </div>

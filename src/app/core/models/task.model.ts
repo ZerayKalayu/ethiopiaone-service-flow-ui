@@ -39,4 +39,33 @@ export interface TaskClaimRequest {
 export interface TaskCompleteRequest {
   variables?: Record<string, unknown>;
   changedBy: string;
+  comment?: string;
+  decision?: 'APPROVE' | 'RETURN_FOR_CORRECTION' | 'REJECT';
+  correctionReason?: string;
+}
+
+export type NoteType = 'COMMENT' | 'CORRECTION_REQUEST' | 'RESUBMISSION' | 'SYSTEM';
+
+export interface TaskNote {
+  id: string;
+  applicationId: string;
+  workflowTaskId: string | null;
+  author: string;
+  authorRole: string | null;
+  body: string;
+  noteType: NoteType;
+  correctionStep: string | null;
+  createdAt: string;
+}
+
+export interface AddNoteRequest {
+  author: string;
+  authorRole?: string;
+  body: string;
+}
+
+export interface ResubmitRequest {
+  username: string;
+  returnTo?: string;
+  message?: string;
 }

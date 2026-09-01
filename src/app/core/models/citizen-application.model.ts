@@ -73,6 +73,11 @@ export interface ApplicationDetailsResponse {
   serviceFormData: ServiceFormData;
   submittedAt: string;
   updatedAt: string;
+  correctionRequestedBy?: string | null;
+  correctionRequestedAt?: string | null;
+  correctionMessage?: string | null;
+  correctionCount?: number | null;
+  maxCorrections?: number | null;
 }
 
 export interface ReviewDecisionRequest {

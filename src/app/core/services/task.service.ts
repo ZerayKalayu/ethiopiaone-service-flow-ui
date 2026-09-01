@@ -4,8 +4,11 @@ import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import {
+  AddNoteRequest,
+  ResubmitRequest,
   TaskClaimRequest,
   TaskCompleteRequest,
+  TaskNote,
   WorkflowTaskDetail,
   WorkflowTaskWorklistItem,
 } from '../models/task.model';
@@ -37,6 +40,37 @@ export class TaskService {
 
   completeTask(userTaskKey: number, request: TaskCompleteRequest): Observable<WorkflowTaskDetail> {
     return this.http.post<WorkflowTaskDetail>(`${this.base}/${userTaskKey}/complete`, request);
+  }
+
+  completeTaskByElement(
+    applicationNumber: string,
+    elementId: string,
+    request: TaskCompleteRequest
+  ): Observable<WorkflowTaskDetail> {
+    return this.http.post<WorkflowTaskDetail>(
+      `${environment.apiUrl}/workflows/applications/${applicationNumber}/tasks/${elementId}/complete`,
+      request
+    );
+  }
+
+  getNotes(applicationNumber: string): Observable<TaskNote[]> {
+    return this.http.get<TaskNote[]>(
+      `${environment.apiUrl}/workflows/applications/${applicationNumber}/notes`
+    );
+  }
+
+  addNote(applicationNumber: string, request: AddNoteRequest): Observable<TaskNote> {
+    return this.http.post<TaskNote>(
+      `${environment.apiUrl}/workflows/applications/${applicationNumber}/notes`,
+      request
+    );
+  }
+
+  citizenResubmit(applicationNumber: string, request: ResubmitRequest): Observable<WorkflowTaskDetail> {
+    return this.http.post<WorkflowTaskDetail>(
+      `${environment.apiUrl}/workflows/applications/${applicationNumber}/tasks/Citizen_Resubmit/resubmit`,
+      request
+    );
   }
 
   getApplicationTasks(applicationNumber: string): Observable<WorkflowTaskDetail[]> {

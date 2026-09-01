@@ -42,3 +42,15 @@
   flex-direction: column;
   gap: 4px;
 }
+
+.decision-select {
+  width: 100%;
+}
+
+.reason-field {
+  width: 100%;
+}
+
+.warn-hint {
+  color: var(--mat-sys-error);
+}

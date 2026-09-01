@@ -3,6 +3,7 @@ export type ApplicationStatus =
   | 'SUBMITTED'
   | 'RECEIVED'
   | 'UNDER_REVIEW'
+  | 'INFORMATION_REQUESTED'
   | 'APPROVED'
   | 'REJECTED'
   | 'COMPLETED'
