@@ -47,7 +47,7 @@ export const routes: Routes = [
   {
     path: 'tasks',
     canActivate: [authGuard, roleGuard],
-    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
     loadChildren: () =>
       import('./features/tasks/tasks.routes').then((m) => m.TASK_ROUTES),
   },

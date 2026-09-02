@@ -25,12 +25,6 @@ interface LegalItem {
   description: string;
 }
 
-interface FlowStep {
-  label: string;
-  sub: string;
-  accent: 'blue' | 'gold';
-}
-
 @Component({
   selector: 'app-home-page',
   imports: [RouterLink, Logo],
@@ -43,15 +37,6 @@ export class HomePage {
     { label: 'Government Services', href: '#services' },
     { label: 'Legal', href: '#legal' },
     { label: 'Contact', href: '#contact' },
-  ];
-
-  protected readonly flowSteps: FlowStep[] = [
-    { label: 'Citizen', sub: 'Submits service request', accent: 'gold' },
-    { label: 'Receptionist', sub: 'Receives & verifies', accent: 'blue' },
-    { label: 'Reviewer', sub: 'Validates documents', accent: 'blue' },
-    { label: 'Payment', sub: 'Confirms fees paid', accent: 'blue' },
-    { label: 'Supervisor', sub: 'Final approval', accent: 'blue' },
-    { label: 'Issued', sub: 'Delivered to citizen', accent: 'gold' },
   ];
 
   protected readonly platformItems: PlatformItem[] = [

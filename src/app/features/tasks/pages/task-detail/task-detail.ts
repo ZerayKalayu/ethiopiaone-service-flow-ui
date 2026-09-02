@@ -292,18 +292,35 @@ export class TaskDetailPage implements OnInit, OnDestroy {
   }
 
   /**
-   * Citizen-facing resubmission. Visible on the Citizen_Resubmit task when the
-   * application is awaiting correction (INFORMATION_REQUESTED). Completes the
-   * engine task to route the instance back to the originating step.
+   * Citizen-facing resubmission. Only the CITIZEN who owns the correction
+   * may resubmit, and only while the application is awaiting correction
+   * (INFORMATION_REQUESTED). Completes the engine task to route the instance
+   * back to the originating step.
    */
   canResubmit(): boolean {
     const t = this.task();
     const app = this.application();
     if (!t || !app) return false;
+    if (!this.isCitizen()) return false;
     if (t.elementId !== 'Citizen_Resubmit') return false;
     if (t.state !== 'ASSIGNED') return false;
-    return app.applicationStatus === 'INFORMATION_REQUESTED'
-        || app.applicationStatus === 'UNDER_REVIEW';
+    return app.applicationStatus === 'INFORMATION_REQUESTED';
+  }
+
+  /**
+   * Derives the BPMN gateway return target from the latest correction-request
+   * note, so PAYMENT / SUPERVISOR corrections loop back to the correct review
+   * step instead of always returning to REVIEW.
+   */
+  private deriveReturnTo(): string {
+    const correction = [...this.notes()]
+      .reverse()
+      .find((n) => n.noteType === 'CORRECTION_REQUEST');
+    const step = correction?.correctionStep ?? '';
+    if (step.startsWith('PAYMENT')) return 'PAYMENT';
+    if (step.startsWith('SUPERVISOR')) return 'SUPERVISOR';
+    if (step.startsWith('DOCUMENT_VERIFICATION')) return 'REVIEW';
+    return 'REVIEW';
   }
 
   resubmit(): void {
@@ -314,7 +331,7 @@ export class TaskDetailPage implements OnInit, OnDestroy {
     this.taskService
       .citizenResubmit(t.businessKey, {
         username: this.currentUser,
-        returnTo: 'REVIEW',
+        returnTo: this.deriveReturnTo(),
         message: undefined,
       })
       .subscribe({
