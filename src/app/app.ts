@@ -53,7 +53,8 @@ export class App {
     { label: 'Dashboard', route: '/dashboard', icon: 'dashboard', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     { label: 'My Tasks', route: '/tasks', icon: 'assignment', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     { label: 'Applications', route: '/applications', icon: 'description', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
-    { label: 'Deploy Process', route: '/deploy', icon: 'cloud_upload', roles: ['SUPER_ADMIN'] },
+    { label: 'Service Catalog', route: '/service-catalog', icon: 'storefront', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
+    { label: 'Processes', route: '/processes', icon: 'account_tree', roles: ['SUPER_ADMIN'] },
     { label: 'Reset Password', route: '/admin/reset-password', icon: 'lock_reset', roles: ['SUPER_ADMIN'] },
   ];
 

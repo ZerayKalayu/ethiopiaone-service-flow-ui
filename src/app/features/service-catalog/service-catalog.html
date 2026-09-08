@@ -1,0 +1,197 @@
+<app-page-header
+  title="Service Catalog"
+  subtitle="Manage organizations, services, and required documents"
+  icon="storefront"
+></app-page-header>
+
+<mat-tab-group [selectedIndex]="selectedIndex()" (selectedIndexChange)="onTabChange($event)">
+  <!-- Organizations -->
+  <mat-tab label="Organizations">
+    <div class="tab-toolbar">
+      <div class="tab-toolbar__title">Public organizations delivering services</div>
+      <button mat-flat-button color="primary" (click)="openOrganizationDialog()">
+        <mat-icon>add</mat-icon> New organization
+      </button>
+    </div>
+    @if (organizations().loading) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+    @if (organizations().error) {
+      <mat-card class="tab-error" appearance="outlined">
+        <mat-card-content>
+          {{ organizations().error }}
+          <button mat-stroked-button (click)="loadOrganizations()">Retry</button>
+        </mat-card-content>
+      </mat-card>
+    }
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <table mat-table [dataSource]="organizations().data">
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef>Code</th>
+            <td mat-cell *matCellDef="let o"><code>{{ o.code }}</code></td>
+          </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Name</th>
+            <td mat-cell *matCellDef="let o">{{ o.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef>Description</th>
+            <td mat-cell *matCellDef="let o">{{ o.description || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="active">
+            <th mat-header-cell *matHeaderCellDef>Active</th>
+            <td mat-cell *matCellDef="let o">
+              <span class="pill" [class.pill--on]="o.active">{{ o.active ? 'ACTIVE' : 'INACTIVE' }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let o" class="row-actions">
+              <button mat-icon-button (click)="openOrganizationDialog(o)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteOrganization(o)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="organizationColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: organizationColumns"></tr>
+        </table>
+        @if (!organizations().loading && !organizations().data.length) {
+          <div class="table-empty">No organizations yet.</div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-tab>
+
+  <!-- Services -->
+  <mat-tab label="Services">
+    <div class="tab-toolbar">
+      <div class="tab-toolbar__title">Each service shows its category, type, cost and BPMN process — add a missing category or type from within the New Service form</div>
+      <button mat-flat-button color="primary" (click)="openServiceDialog()">
+        <mat-icon>add</mat-icon> New service
+      </button>
+    </div>
+    @if (serviceRows().loading) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+    @if (serviceRows().error) {
+      <mat-card class="tab-error" appearance="outlined">
+        <mat-card-content>
+          {{ serviceRows().error }}
+          <button mat-stroked-button (click)="loadServiceRows()">Retry</button>
+        </mat-card-content>
+      </mat-card>
+    }
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <table mat-table [dataSource]="serviceRows().data">
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>Service Category</th>
+            <td mat-cell *matCellDef="let r">{{ r.categoryName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="organization">
+            <th mat-header-cell *matHeaderCellDef>Organization</th>
+            <td mat-cell *matCellDef="let r">{{ r.orgName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="service">
+            <th mat-header-cell *matHeaderCellDef>Service</th>
+            <td mat-cell *matCellDef="let r">
+              <div class="cell-title">{{ r.service.name }}</div>
+              <div class="cell-sub">
+                <code>{{ r.service.code }}</code> &middot; <code>{{ r.service.bpmnProcessId || '—' }}</code>
+              </div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>Type</th>
+            <td mat-cell *matCellDef="let r">
+              @if (r.type) {
+                {{ r.type.displayName }} <code>({{ r.type.typeCode }})</code>
+              } @else {
+                —
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="cost">
+            <th mat-header-cell *matHeaderCellDef>Cost</th>
+            <td mat-cell *matCellDef="let r">
+              @if (r.type?.cost != null) { ETB {{ r.type!.cost }} } @else { — }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="days">
+            <th mat-header-cell *matHeaderCellDef>Processing Days</th>
+            <td mat-cell *matCellDef="let r">
+              @if (r.type?.processingDays != null) { {{ r.type!.processingDays }} } @else { — }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let r">
+              <span class="pill" [class.pill--on]="r.service.status === 'ACTIVE'">{{ r.service.status }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let r" class="row-actions">
+              <button mat-icon-button (click)="openServiceDialog(r)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteServiceRow(r)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="serviceColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: serviceColumns"></tr>
+        </table>
+        @if (!serviceRows().loading && !serviceRows().data.length) {
+          <div class="table-empty">No services yet.</div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-tab>
+
+  <!-- Documents -->
+  <mat-tab label="Documents">
+    <div class="tab-toolbar">
+      <div class="tab-toolbar__title">Required documents per service type</div>
+      <button mat-flat-button color="primary" (click)="openDocumentDialog()">
+        <mat-icon>add</mat-icon> New document
+      </button>
+    </div>
+    @if (documents().loading) { <mat-progress-bar mode="indeterminate"></mat-progress-bar> }
+    @if (documents().error) {
+      <mat-card class="tab-error" appearance="outlined">
+        <mat-card-content>
+          {{ documents().error }}
+          <button mat-stroked-button (click)="loadDocuments()">Retry</button>
+        </mat-card-content>
+      </mat-card>
+    }
+    <mat-card appearance="outlined">
+      <mat-card-content>
+        <table mat-table [dataSource]="documents().data">
+          <ng-container matColumnDef="documentCode">
+            <th mat-header-cell *matHeaderCellDef>Doc Code</th>
+            <td mat-cell *matCellDef="let d"><code>{{ d.documentCode }}</code></td>
+          </ng-container>
+          <ng-container matColumnDef="documentName">
+            <th mat-header-cell *matHeaderCellDef>Document</th>
+            <td mat-cell *matCellDef="let d">{{ d.documentName }}</td>
+          </ng-container>
+          <ng-container matColumnDef="mandatory">
+            <th mat-header-cell *matHeaderCellDef>Mandatory</th>
+            <td mat-cell *matCellDef="let d">{{ d.mandatory ? 'Yes' : 'No' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="maxCount">
+            <th mat-header-cell *matHeaderCellDef>Max Count</th>
+            <td mat-cell *matCellDef="let d">{{ d.maxCount }}</td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let d" class="row-actions">
+              <button mat-icon-button (click)="openDocumentDialog(d)" matTooltip="Edit"><mat-icon>edit</mat-icon></button>
+              <button mat-icon-button color="warn" (click)="deleteDocument(d)" matTooltip="Delete"><mat-icon>delete</mat-icon></button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="documentColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: documentColumns"></tr>
+        </table>
+        @if (!documents().loading && !documents().data.length) {
+          <div class="table-empty">No documents yet.</div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </mat-tab>
+</mat-tab-group>
