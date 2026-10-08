@@ -1,0 +1,281 @@
+.tl-layout {
+  display: flex;
+  gap: 20px;
+  padding: 20px 24px;
+  align-items: flex-start;
+
+  &__list {
+    flex: 0 0 340px;
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.tl-sidebar {
+  background: #ffffff;
+
+  &__title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  &__subtitle {
+    margin-top: 2px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #55606e;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 32px 0;
+    color: #55606e;
+    font-size: 13px;
+
+    mat-icon {
+      color: #a2a8b5;
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: calc(100vh - 220px);
+    overflow-y: auto;
+  }
+}
+
+.tl-task {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  background: #fafbfc;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #0f47af;
+  }
+
+  &--selected {
+    border-color: #0f47af;
+    background: #eef3ff;
+  }
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  &__prio {
+    flex-shrink: 0;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  &__process {
+    font-size: 12px;
+    color: #55606e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    font-size: 12px;
+    color: #a2a8b5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.priority-chip {
+  &--low {
+    background: #6b7280;
+  }
+
+  &--medium {
+    background: #0f47af;
+  }
+
+  &--high {
+    background: #e07b00;
+  }
+
+  &--critical {
+    background: #c62828;
+  }
+}
+
+.tl-detail {
+  background: #ffffff;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+  }
+
+  &__chips {
+    margin-top: 10px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 24px;
+    margin-top: 18px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  &__form {
+    width: 100%;
+    margin: 4px 0 8px;
+    padding: 16px;
+    border: 1px solid #e3e7ee;
+    border-radius: 8px;
+    background: #fbfcfe;
+  }
+
+  &__form-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+
+    mat-icon {
+      color: #55606e;
+    }
+  }
+
+  &__form-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1f2937;
+  }
+
+  &__form-sub {
+    font-size: 12px;
+    color: #7a8494;
+  }
+
+  &__form-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #fff4e5;
+    color: #8a5300;
+    font-size: 13px;
+  }
+
+  &__advanced {
+    margin-top: 12px;
+    box-shadow: none;
+    border: 1px solid #e3e7ee;
+
+    textarea {
+      width: 100%;
+    }
+  }
+
+  &__vars {
+    width: 100%;
+    max-width: 520px;
+  }
+}
+
+.tl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: #1f2937;
+
+  &__label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #a2a8b5;
+  }
+}
+
+.tl-mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.tl-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  padding: 0 40px;
+  text-align: center;
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  p {
+    margin: 0;
+    font-size: 15px;
+    color: #55606e;
+  }
+
+  &__hint {
+    margin-top: 20px;
+    font-size: 13px;
+    color: #a2a8b5;
+  }
+}

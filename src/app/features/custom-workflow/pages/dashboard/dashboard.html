@@ -1,0 +1,30 @@
+<div class="page">
+  <app-workflow-tabs></app-workflow-tabs>
+
+  <section class="dashboard">
+    <a
+      class="dashboard__total"
+      role="link"
+      tabindex="0"
+      (click)="openProcesses()"
+      (keydown.enter)="openProcesses()"
+    >
+      <span class="dashboard__total-num">{{ summary().runningCount }}</span>
+      <span class="dashboard__total-label">Running Process Instances in total</span>
+      <mat-icon class="dashboard__total-arrow">chevron_right</mat-icon>
+    </a>
+
+    <div class="dashboard__cards">
+      <a class="kpi kpi--incident" (click)="openInstances('incidents')">
+        <span class="kpi__num">{{ summary().incidentCount }}</span>
+        <span class="kpi__bar"></span>
+        <span class="kpi__title">Process Instances with Incident</span>
+      </a>
+      <a class="kpi kpi--active" (click)="openInstances('active')">
+        <span class="kpi__num">{{ summary().activeCount }}</span>
+        <span class="kpi__bar"></span>
+        <span class="kpi__title">Active Process Instances</span>
+      </a>
+    </div>
+  </section>
+</div>

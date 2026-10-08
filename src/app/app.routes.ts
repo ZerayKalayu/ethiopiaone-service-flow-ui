@@ -45,6 +45,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'apply',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
+    loadComponent: () =>
+      import('./features/apply/apply').then((m) => m.ApplyPage),
+  },
+  {
     path: 'applications',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
@@ -63,11 +70,36 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'custom-workflow',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
+    loadChildren: () =>
+      import('./features/custom-workflow/custom-workflow.routes').then(
+        (m) => m.CUSTOM_WORKFLOW_ROUTES,
+      ),
+  },
+  {
+    path: 'applications/:referenceNumber/status',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
+    loadComponent: () =>
+      import('./features/custom-workflow/pages/citizen-panel/citizen-panel').then(
+        (m) => m.CustomCitizenPanelPage,
+      ),
+  },
+  {
     path: 'tasks',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
     loadChildren: () =>
       import('./features/tasks/tasks.routes').then((m) => m.TASK_ROUTES),
+  },
+  {
+    path: 'tasklist',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
+    loadChildren: () =>
+      import('./features/tasklist/tasklist.routes').then((m) => m.TASKLIST_ROUTES),
   },
   {
     path: 'admin/reset-password',

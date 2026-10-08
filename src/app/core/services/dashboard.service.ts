@@ -1,7 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 
-import { CitizenApplicationService } from './citizen-application.service';
-import { CitizenApplicationSummary } from '../models/citizen-application.model';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { DashboardSummaryResponse } from '../models/dashboard.model';
 
 export interface StatusStat {
   status: string;
@@ -10,43 +11,46 @@ export interface StatusStat {
 
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
-  private readonly applicationService = inject(CitizenApplicationService);
+  private readonly http = inject(HttpClient);
 
-  private readonly applications = signal<CitizenApplicationSummary[]>([]);
-  private readonly totalElements = signal(0);
+  private readonly summary = signal<DashboardSummaryResponse | null>(null);
   private readonly loading = signal(false);
   private readonly error = signal('');
 
-  readonly total = computed(() => this.totalElements());
   readonly isLoading = this.loading.asReadonly();
   readonly errorMessage = this.error.asReadonly();
-  readonly recentApplications = computed(() =>
-    [...this.applications()].sort((a, b) => b.submittedAt.localeCompare(a.submittedAt)).slice(0, 6)
+
+  // ---- Application KPIs (server-side aggregates) ----
+  readonly total = computed(() => this.summary()?.totalApplications ?? 0);
+  readonly receivedCount = computed(() => this.summary()?.receivedApplications ?? 0);
+  readonly underReviewCount = computed(() => this.summary()?.underReviewApplications ?? 0);
+  readonly informationRequestedCount = computed(() => this.summary()?.informationRequestedApplications ?? 0);
+  readonly approvedCount = computed(() => this.summary()?.approvedApplications ?? 0);
+  readonly rejectedCount = computed(() => this.summary()?.rejectedApplications ?? 0);
+  readonly completedCount = computed(() => this.summary()?.completedApplications ?? 0);
+
+  // ---- Workload KPIs ----
+  readonly openTasks = computed(() => this.summary()?.openTasks ?? 0);
+  readonly assignedTasks = computed(() => this.summary()?.assignedTasks ?? 0);
+  readonly completedTasks = computed(() => this.summary()?.completedTasks ?? 0);
+
+  // ---- Distributions ----
+  readonly statusDistribution = computed<StatusStat[]>(() =>
+    (this.summary()?.applicationsByStatus ?? []).map((row) => ({ status: row.label, count: row.count }))
   );
+  readonly applicationsByService = computed(() => this.summary()?.applicationsByService ?? []);
+  readonly tasksByRole = computed(() => this.summary()?.tasksByRole ?? []);
+  readonly applicationsByDay = computed(() => this.summary()?.applicationsByDay ?? []);
 
-  readonly statusDistribution = computed<StatusStat[]>(() => {
-    const counts = new Map<string, number>();
-    for (const application of this.applications()) {
-      const status = application.applicationStatus;
-      counts.set(status, (counts.get(status) ?? 0) + 1);
-    }
-    return [...counts.entries()]
-      .map(([status, count]) => ({ status, count }))
-      .sort((a, b) => b.count - a.count);
-  });
-
-  readonly receivedCount = computed(() => this.countOf('RECEIVED'));
-  readonly underReviewCount = computed(() => this.countOf('UNDER_REVIEW'));
-  readonly approvedCount = computed(() => this.countOf('APPROVED'));
-  readonly rejectedCount = computed(() => this.countOf('REJECTED'));
+  // ---- Performance ----
+  readonly avgProcessingDays = computed(() => this.summary()?.avgProcessingDays ?? null);
 
   load(): void {
     this.loading.set(true);
     this.error.set('');
-    this.applicationService.getApplications(0, 100).subscribe({
+    this.http.get<DashboardSummaryResponse>(`${environment.apiUrl}/dashboard/summary`).subscribe({
       next: (response) => {
-        this.applications.set(response.content);
-        this.totalElements.set(response.totalElements);
+        this.summary.set(response);
         this.loading.set(false);
       },
       error: () => {
@@ -54,9 +58,5 @@ export class DashboardService {
         this.loading.set(false);
       },
     });
-  }
-
-  private countOf(status: string): number {
-    return this.applications().filter((a) => a.applicationStatus === status).length;
   }
 }

@@ -1,0 +1,331 @@
+<div class="page">
+  <!-- ===== ATLAS OPERATE HEADER (brand + Dashboard / Processes / Decisions tabs) ===== -->
+  <app-workflow-tabs />
+
+  <!-- ===== THREE-LANE GRID: Filter | Main | Operations ===== -->
+  <div
+    class="operate"
+    [class.operate--filter-collapsed]="filterCollapsed()"
+    [class.operate--ops-collapsed]="operationsCollapsed()"
+  >
+    <!-- ===== FILTER LANE (Collapsible) ===== -->
+    @if (filterCollapsed()) {
+      <aside class="lane-strip" aria-label="Collapsed filter">
+        <button class="lane-strip__btn" (click)="toggleFilter()" matTooltip="Expand filter" aria-label="Expand filter">
+          <mat-icon>chevron_right</mat-icon>
+          <span>Filter</span>
+        </button>
+      </aside>
+    } @else {
+      <aside class="filter-tile" aria-label="Filter panel">
+        <div class="filter-tile__head">
+          <span class="filter-tile__title">Filter</span>
+          <button class="filter-toggle" (click)="toggleFilter()" matTooltip="Collapse filter" aria-label="Collapse filter">
+            <mat-icon>chevron_left</mat-icon>
+            <span>Collapse</span>
+          </button>
+        </div>
+
+        <div class="filter-tile__group">
+          <div class="filter-tile__group-title">Process</div>
+
+          <mat-form-field appearance="outline" class="filter-tile__field">
+            <mat-select
+              placeholder="Search by Process Name"
+              [ngModel]="processKey()"
+              (ngModelChange)="onProcessChange($event)"
+            >
+              <mat-option value="">All processes</mat-option>
+              @for (p of processOptions(); track p.processId) {
+                <mat-option [value]="p.processId">{{ p.processName }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-tile__field">
+            <mat-select
+              placeholder="Select Process Version"
+              [ngModel]="version()"
+              (ngModelChange)="onVersionChange($event)"
+            >
+              <mat-option [value]="null">All versions</mat-option>
+              @for (v of versionOptions(); track v) {
+                <mat-option [value]="v">v{{ v }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="filter-tile__field">
+            <mat-select
+              placeholder="Search by Process Flow Node"
+              [ngModel]="flowNode()"
+              (ngModelChange)="onFlowNodeChange($event)"
+              [disabled]="!processKey()"
+            >
+              <mat-option value="">All flow nodes</mat-option>
+              @for (node of flowNodes(); track node.id) {
+                <mat-option [value]="node.id">
+                  {{ node.name || node.id }} — {{ node.type }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="filter-tile__group">
+          <div class="filter-tile__group-title">Instance States</div>
+          <div class="filter-tile__toggles">
+            @for (group of stateGroups; track group.key) {
+              <mat-checkbox
+                [checked]="groupAll(group)"
+                [indeterminate]="groupSome(group)"
+                (change)="onGroupParentToggle(group, $event.checked)"
+              >
+                <span class="filter-tile__parent-label">{{ group.label }}</span>
+              </mat-checkbox>
+              <div class="filter-tile__children">
+                @for (state of group.states; track state) {
+                  <mat-checkbox
+                    [checked]="groupSelection(group).includes(state)"
+                    (change)="onGroupChildToggle(group, state, $event.checked)"
+                  >
+                    {{ stateLabel(state) }}
+                  </mat-checkbox>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <button mat-stroked-button class="filter-tile__reset" (click)="resetFilters()">
+          <mat-icon>restart_alt</mat-icon>
+          Reset filters
+        </button>
+      </aside>
+    }
+
+    <!-- ===== MAIN PROCESS AREA ===== -->
+    <section class="main">
+      @if (selectedInstanceKey(); as instanceKey) {
+        <div class="instance-view">
+          <div class="instance-view__breadcrumb">
+            <button type="button" class="instance-view__back" (click)="closeInstance()">
+              <mat-icon>arrow_back</mat-icon>
+              Process Instances
+            </button>
+            <span class="instance-view__sep">/</span>
+            <span class="instance-view__current">Instance {{ instanceKey }}</span>
+          </div>
+          <app-operate-instance-view [instanceKey]="instanceKey"></app-operate-instance-view>
+        </div>
+      } @else {
+      <mat-card appearance="outlined" class="diagram-card">
+        <mat-card-header>
+          <mat-card-title>
+            @if (selected(); as sel) {
+              Process
+              <span class="diagram-card__pid">{{ sel.processName }}</span>
+              <span class="diagram-card__ver">v{{ sel.version }}</span>
+            } @else {
+              Process
+            }
+          </mat-card-title>
+          <mat-card-subtitle>
+            @if (selected(); as sel) {
+              {{ sel.processId }} · {{ sel.runningInstances }} running ·
+              {{ sel.completedInstances }} completed · {{ sel.incidents }} incident(s)
+            }
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content class="diagram-card__canvas">
+          @if (selectedXml()) {
+            <app-bpmn-diagram [xml]="selectedXml()"></app-bpmn-diagram>
+          } @else if (!selected()) {
+            <div class="diagram-empty">
+              <mat-icon>account_tree</mat-icon>
+              <div>
+                <h3>There is no Process selected</h3>
+                <p>To see a Diagram, select a Process in the Filters panel.</p>
+              </div>
+            </div>
+          } @else {
+            <div class="diagram-empty diagram-empty--loading">Loading diagram…</div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <section class="results">
+        <div class="results__toolbar">
+          <span class="results__title">Process Instances</span>
+          <span class="results__count">{{ instances().length }} results</span>
+        </div>
+
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+
+        @if (instances().length === 0 && !loading()) {
+          <div class="empty">
+            <mat-icon>info_outline</mat-icon>
+            <div>
+              <h3>There are no Instances matching this filter set</h3>
+              <p>To see some results, select at least one Instance state.</p>
+            </div>
+          </div>
+        } @else {
+          <table mat-table [dataSource]="instances()" class="instance-table">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef class="select-cell">
+                <mat-checkbox
+                  [checked]="allSelected()"
+                  (change)="onSelectAllToggle($event.checked)"
+                ></mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let row" class="select-cell">
+                <mat-checkbox
+                  [checked]="isSelected(row.instanceKey)"
+                  (change)="onSelectionToggle(row.instanceKey, $event.checked)"
+                  (click)="$event.stopPropagation()"
+                ></mat-checkbox>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="processName">
+              <th mat-header-cell *matHeaderCellDef>Name</th>
+              <td mat-cell *matCellDef="let row" class="cell-name">
+                {{ row.processName || row.definitionKey }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row" class="cell-status">
+                <span
+                  class="status-dot"
+                  [ngClass]="statusClass(row.status)"
+                  [matTooltip]="row.status"
+                ></span>
+                <span class="cell-status__text">{{ row.status }}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="instanceKey">
+              <th mat-header-cell *matHeaderCellDef>Process Instance Key</th>
+              <td mat-cell *matCellDef="let row" class="cell-key">
+                <a
+                  class="instance-key-link"
+                  [matTooltip]="'View instance ' + row.instanceKey"
+                  (click)="open(row.instanceKey); $event.stopPropagation()"
+                >
+                  {{ row.instanceKey }}
+                </a>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="definitionVersion">
+              <th mat-header-cell *matHeaderCellDef>Version</th>
+              <td mat-cell *matCellDef="let row">v{{ row.definitionVersion ?? 1 }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="startedAt">
+              <th mat-header-cell *matHeaderCellDef>Start Date</th>
+              <td mat-cell *matCellDef="let row">{{ row.startedAt | date:'medium' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="endedAt">
+              <th mat-header-cell *matHeaderCellDef>End Date</th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.endedAt ? (row.endedAt | date:'medium') : '—' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="parentInstanceKey">
+              <th mat-header-cell *matHeaderCellDef>Parent Process</th>
+              <td mat-cell *matCellDef="let row" class="muted">
+                None
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: columns"
+              [class.row--selected]="isSelected(row.instanceKey)"
+              (click)="onSelectionToggle(row.instanceKey, !isSelected(row.instanceKey))"
+            ></tr>
+          </table>
+        }
+      </section>
+      }
+    </section>
+
+    <!-- ===== OPERATIONS LANE (Collapsible) ===== -->
+    @if (operationsCollapsed()) {
+      <aside class="lane-strip" aria-label="Collapsed operations">
+        <button class="lane-strip__btn" (click)="toggleOperations()" matTooltip="Expand operations" aria-label="Expand operations">
+          <mat-icon>chevron_left</mat-icon>
+          <span>Operations</span>
+        </button>
+      </aside>
+    } @else {
+      <aside class="ops-tile" aria-label="Operations panel">
+        <div class="ops-tile__head">
+          <span class="ops-tile__title">Operations</span>
+          <button class="filter-toggle" (click)="toggleOperations()" matTooltip="Collapse operations" aria-label="Collapse operations">
+            <mat-icon>chevron_right</mat-icon>
+            <span>Collapse</span>
+          </button>
+        </div>
+
+        <div class="ops-tile__summary">
+          {{ selectedKeys().size }} instance(s) selected
+        </div>
+
+        <div class="ops-tile__actions">
+          <button mat-stroked-button (click)="bulkRetry()" [disabled]="!canRetry()">
+            <mat-icon>replay</mat-icon>
+            Retry
+          </button>
+          <button mat-stroked-button (click)="bulkSuspend()" [disabled]="!canSuspend()">
+            <mat-icon>pause</mat-icon>
+            Suspend
+          </button>
+          <button mat-stroked-button (click)="bulkResume()" [disabled]="!canResume()">
+            <mat-icon>play_arrow</mat-icon>
+            Resume
+          </button>
+          <button
+            mat-stroked-button
+            class="ops-tile__warn"
+            (click)="bulkCancel()"
+            [disabled]="!canBulkCancel()"
+          >
+            <mat-icon>cancel</mat-icon>
+            Cancel
+          </button>
+        </div>
+
+        @if (selectedRows().length > 0) {
+          <div class="ops-tile__list">
+            @for (row of selectedRows(); track row.instanceKey) {
+              <div class="ops-tile__row">
+                <span class="ops-tile__key">{{ row.instanceKey }}</span>
+                <span
+                  class="ops-tile__status"
+                  [ngClass]="'ops-tile__status--' + row.status.toLowerCase()"
+                >
+                  {{ row.status }}
+                </span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="ops-tile__empty">
+            Select instances from the table to run operations.
+          </div>
+        }
+      </aside>
+    }
+  </div>
+</div>

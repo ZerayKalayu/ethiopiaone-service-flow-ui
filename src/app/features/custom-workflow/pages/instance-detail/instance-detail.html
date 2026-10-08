@@ -1,0 +1,15 @@
+<div class="page">
+  @if (header(); as h) {
+    <app-page-header [title]="h.title" [subtitle]="h.subtitle" icon="account_tree"></app-page-header>
+  } @else {
+    <app-page-header title="Instance Detail" icon="account_tree"></app-page-header>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (instanceKey) {
+    <app-operate-instance-view [instanceKey]="instanceKey"></app-operate-instance-view>
+  }
+</div>

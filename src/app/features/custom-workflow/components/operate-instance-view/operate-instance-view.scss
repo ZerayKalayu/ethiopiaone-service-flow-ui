@@ -1,0 +1,659 @@
+.error-card {
+  margin-bottom: 16px;
+}
+
+.error-card mat-card-content {
+  color: #b3261e;
+}
+
+/* Operate-style header */
+.operate-header {
+  margin-bottom: 16px;
+}
+
+.operate-header mat-card-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.operate-header__left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.operate-header__dates {
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: #55606e;
+  flex-wrap: wrap;
+}
+
+.operate-header__dates b {
+  color: #1f2937;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  font-weight: 500;
+}
+
+.operate-header__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 6px 14px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.status-pill.running {
+  background: #1a7f4b;
+}
+.status-pill.suspended {
+  background: #b26a00;
+}
+.status-pill.incident {
+  background: #c00;
+}
+.status-pill.completed {
+  background: #0f47af;
+}
+.status-pill.terminated {
+  background: #5a5f6a;
+}
+.status-pill.canceled {
+  background: #8a2b3f;
+}
+
+/* Incident banner */
+.incident-banner {
+  margin-bottom: 16px;
+  border-color: #f2c8c8;
+  background: #fdf0f0;
+}
+
+.incident-banner mat-card-content {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: #b3261e;
+}
+
+.incident-banner b {
+  color: #8f1a13;
+}
+
+.incident-banner p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.diagram-card mat-card-content {
+  padding: 8px;
+  min-height: 460px;
+}
+
+.diagram-card + .side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Diagram host: canvas + zoom rail to the right of the diagram */
+.diagram-host {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  min-height: 460px;
+}
+
+.diagram-canvas {
+  height: 460px;
+  width: 100%;
+}
+
+/* Suppress the third-party "powered by bpmn.io" logo bpmn-js injects. */
+:host ::ng-deep .bjs-powered-by {
+  display: none !important;
+}
+
+.diagram-zoom {
+  flex: 0 0 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-left: 1px solid #e3e8ef;
+
+  &__label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9aa4b2;
+    writing-mode: vertical-rl;
+  }
+
+  &__btn {
+    box-shadow: none;
+    background: #f6f8fb;
+    color: #334155;
+    width: 36px;
+    height: 36px;
+
+    &:hover {
+      background: #e6ebf2;
+    }
+  }
+}
+
+/* Instance History pane */
+.history-pane {
+  margin-top: 16px;
+}
+
+.history-card mat-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.history-toggles {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    text-align: left;
+    padding: 8px 10px;
+    color: #55606e;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #e6eaf0;
+  }
+
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #eef1f5;
+    vertical-align: top;
+  }
+
+  &__node {
+    font-weight: 600;
+    color: #1f2937;
+
+    code {
+      display: block;
+      font-size: 11px;
+      color: #9aa4b2;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+  }
+}
+
+/* Variables pane */
+.vars-pane {
+  margin-top: 16px;
+}
+
+.vars-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vars-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 8px 24px;
+
+  &__row {
+    align-items: flex-start;
+  }
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-card mat-card-content,
+.vars-card mat-card-content,
+.run-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.info-row span {
+  color: #55606e;
+}
+
+.info-row code {
+  background: #f6f7f9;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.info-actions {
+  margin-top: 8px;
+}
+
+.muted {
+  color: #55606e;
+  font-size: 13px;
+}
+
+.mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+}
+
+.run-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.run-row mat-icon {
+  font-size: 16px;
+  height: 16px;
+  width: 16px;
+  color: #1a7f4b;
+}
+
+.task-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #e3e8ef;
+}
+
+.task-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-row__state {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f47af;
+  background: #eef2fb;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.log-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .log-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.trace-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow: auto;
+}
+
+.trace-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12.5px;
+  padding: 6px 8px;
+  border-bottom: 1px solid #eef1f5;
+}
+
+.trace-row__transition {
+  font-weight: 700;
+  color: #0f47af;
+  min-width: 130px;
+}
+
+.trace-row__status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.trace-row__status mat-icon {
+  font-size: 14px;
+  height: 14px;
+  width: 14px;
+  color: #a2a8b5;
+}
+
+.trace-row__meta {
+  color: #55606e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-row__meta code {
+  background: #f6f7f9;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.trace-row__time {
+  margin-left: auto;
+  color: #a2a8b5;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+.log-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: #55606e;
+}
+
+.log-row code {
+  word-break: break-all;
+}
+
+/* Operate-style element lifecycle markers
+   ----------------------------------------
+   Resting diagram is monochrome: every element has a BLACK OUTLINE by default
+   (.operate-black) — no body/fill changes. The green token adorns ONLY the
+   current task (.token-active). Completed happy-path elements get a LIGHT BLUE
+   OUTLINE around every element (.token-completed) and flows (.flow-completed);
+   the end event additionally gains a ✓ overlay. */
+
+:host ::ng-deep .operate-black .djs-visual > :first-child {
+  stroke: #0b0f14 !important;
+  stroke-width: 1.5px !important;
+}
+
+:host ::ng-deep .token-active.djs-outline,
+:host ::ng-deep .token-active.djs-element .djs-outline {
+  stroke: #1a7f4b !important;
+  stroke-width: 2.5px !important;
+}
+
+:host ::ng-deep .token-active .djs-visual > :first-child {
+  stroke: #1a7f4b !important;
+  stroke-width: 2.5px !important;
+}
+
+/* Completed happy-path elements: light blue OUTLINE around every element. */
+:host ::ng-deep .token-completed.djs-outline,
+:host ::ng-deep .token-completed.djs-element .djs-outline {
+  stroke: #7fb3e0 !important;
+  stroke-width: 2.5px !important;
+}
+
+:host ::ng-deep .token-completed .djs-visual > :first-child {
+  stroke: #7fb3e0 !important;
+  stroke-width: 2.5px !important;
+}
+
+/* Green token that glides along the sequence flow as steps/tasks complete */
+:host ::ng-deep .token-glide-dot {
+  filter: drop-shadow(0 0 6px rgba(26, 127, 75, 0.9));
+  pointer-events: none;
+}
+
+/* Traversed (completed) sequence flows — the travelled happy-path trail */
+:host ::ng-deep .flow-completed .djs-visual > :first-child {
+  stroke: #7fb3e0 !important;
+  stroke-width: 2.5px !important;
+}
+
+/* Right/tick symbol pinned to a completed End event (overlay-hosted div). */
+:host ::ng-deep .operate-end-check {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #2f6fb2;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Operate-style hover: hand cursor + blue rectangle highlight on the active step */
+:host ::ng-deep .operate-active-hover {
+  cursor: pointer !important;
+}
+
+:host ::ng-deep .operate-active-hover .djs-outline {
+  stroke: #26a7ff !important;
+  stroke-width: 2px !important;
+}
+
+:host ::ng-deep .operate-active-hover .djs-visual > :first-child {
+  fill: rgba(38, 167, 255, 0.1) !important;
+}
+
+/* Operate-style prohibition cursor over non-active (inactive/next) elements */
+:host ::ng-deep .operate-not-allowed {
+  cursor: not-allowed !important;
+}
+
+/* Traversed flow nodes: hand cursor + blue outline/fill on hover */
+:host ::ng-deep .operate-traversed-hover {
+  cursor: pointer !important;
+}
+
+:host ::ng-deep .operate-traversed-hover.djs-outline,
+:host ::ng-deep .operate-traversed-hover .djs-outline {
+  stroke: #26a7ff !important;
+  stroke-width: 2px !important;
+}
+
+:host ::ng-deep .operate-traversed-hover .djs-visual > :first-child {
+  fill: rgba(38, 167, 255, 0.12) !important;
+}
+
+/* Operate-style flow-node Details popover (absolute over the diagram) */
+.flow-node-popover {
+  position: absolute;
+  z-index: 30;
+  width: 300px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #d9dee7;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18);
+  font-size: 12.5px;
+  color: #1f2937;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eef1f5;
+  }
+
+  &__title {
+    font-weight: 700;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__state {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    background: #55606e;
+
+    &--active {
+      background: #1a7f4b;
+    }
+
+    &--completed {
+      background: #0f47af;
+    }
+  }
+
+  &__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 3px 0;
+
+    span {
+      color: #55606e;
+      white-space: nowrap;
+    }
+
+    b {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    code {
+      font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      font-size: 11.5px;
+      color: #0f47af;
+    }
+  }
+
+  &__view {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #0f47af;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+      color: #0f47af;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+/* Task completion panel (admin / non-readOnly) */
+.task-complete {
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid #e3e8ef;
+  border-radius: 6px;
+  background: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.var-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+}
+
+.var-toggles small {
+  color: #55606e;
+}
+
+.extra-json {
+  margin-bottom: -20px;
+  font-size: 12px;
+}
+
+.extra-json textarea {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+}

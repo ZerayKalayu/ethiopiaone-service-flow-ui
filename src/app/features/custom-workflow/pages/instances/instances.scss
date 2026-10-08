@@ -1,0 +1,65 @@
+.start-card {
+  margin-bottom: 24px;
+}
+
+.start-card__fields {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.start-card__fields mat-form-field {
+  min-width: 240px;
+  flex: 1;
+}
+
+.list-card mat-card-content {
+  padding: 0;
+  overflow: auto;
+}
+
+.instances-table {
+  width: 100%;
+}
+
+.mono {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 12px;
+}
+
+.tooltip-warn {
+  background: #b3261e;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.status-pill.active {
+  background: #1a7f4b;
+}
+.status-pill.suspended {
+  background: #b26a00;
+}
+.status-pill.incident {
+  background: #c00;
+}
+.status-pill.completed {
+  background: #0f47af;
+}
+.status-pill.terminated {
+  background: #5a5f6a;
+}
+.status-pill.canceled {
+  background: #8a2b3f;
+}
+

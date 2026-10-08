@@ -78,8 +78,46 @@ export interface ApplicationDetailsResponse {
   correctionMessage?: string | null;
   correctionCount?: number | null;
   maxCorrections?: number | null;
+  engineType?: string | null;
+  customInstanceKey?: string | null;
 }
 
 export interface ReviewDecisionRequest {
   comment: string;
+}
+
+export interface SubmitApplicantInfo {
+  fullName?: string;
+  fatherName?: string;
+  grandfatherName?: string;
+  dateOfBirth?: string;
+  gender?: string;
+  nationality?: string;
+  phoneNumber: string;
+  email: string;
+  region?: string;
+  zone?: string;
+  woreda?: string;
+  kebele?: string;
+  houseNumber?: string;
+}
+
+export interface SubmitCitizenApplicationRequest {
+  serviceId: string;
+  applicationId: string;
+  serviceName: string;
+  serviceCategory: string;
+  serviceType?: string | null;
+  applicantInfo: SubmitApplicantInfo;
+  serviceFormData: Record<string, unknown>;
+  uploadedDocuments: unknown[];
+}
+
+export interface ApplicationSubmittedResponse {
+  applicationNumber: string;
+  applicationStatus: string;
+  serviceName: string;
+  serviceCategory: string;
+  submittedAt: string;
+  message: string;
 }

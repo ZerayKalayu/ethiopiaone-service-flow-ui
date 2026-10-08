@@ -1,0 +1,24 @@
+<!-- ethio-form.component.html -->
+<div class="ethio-form">
+  <ng-container *ngIf="schema; else noSchema">
+    <form #formElement>
+      <div class="form-group" *ngFor="let field of fields">
+        <label [for]="field.key">{{ field.label || field.key }}</label>
+        <input
+          type="text"
+          [id]="field.key"
+          [placeholder]="field.placeholder"
+          [disabled]="field.disabled"
+          [(ngModel)]="formValues[field.key]"
+          [required]="field.required"
+          class="form-control"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary" (click)="onSubmit()">Submit</button>
+    </form>
+  </ng-template>
+
+  <ng-template #noSchema>
+    <p>No form schema available</p>
+  </ng-template>
+</div>

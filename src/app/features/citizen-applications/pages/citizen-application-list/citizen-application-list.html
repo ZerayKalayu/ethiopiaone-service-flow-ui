@@ -57,6 +57,10 @@
               <mat-icon>account_tree</mat-icon>
               Workflow
             </button>
+            <button mat-stroked-button type="button" (click)="openStatus(result.referenceNumber)">
+              <mat-icon>bolt</mat-icon>
+              Engine status
+            </button>
           </div>
         </div>
       }
@@ -140,6 +144,14 @@
                   [attr.aria-label]="'Workflow for ' + app.referenceNumber"
                 >
                   <mat-icon>account_tree</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  type="button"
+                  (click)="openStatus(app.referenceNumber)"
+                  [attr.aria-label]="'Status for ' + app.referenceNumber"
+                >
+                  <mat-icon>bolt</mat-icon>
                 </button>
               </td>
             </ng-container>

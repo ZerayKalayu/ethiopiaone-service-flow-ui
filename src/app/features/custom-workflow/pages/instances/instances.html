@@ -1,0 +1,105 @@
+<div class="page">
+  <app-page-header
+    title="Workflow Instances"
+    [subtitle]="'Custom engine · ' + instances().length + ' instances'"
+    icon="play_circle_outline"
+  ></app-page-header>
+
+  <mat-card appearance="outlined" class="start-card">
+    <mat-card-header>
+      <mat-card-title>Start a new instance</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="start-card__fields">
+        <mat-form-field appearance="outline">
+          <mat-label>Definition</mat-label>
+          <mat-select [(ngModel)]="selectedDefinition">
+            @for (def of definitions(); track def.id) {
+              <mat-option [value]="def.id">
+                {{ def.definitionKey }} v{{ def.version }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Business key (optional)</mat-label>
+          <input matInput [(ngModel)]="businessKey" placeholder="e.g. APP-2026-000123" />
+        </mat-form-field>
+        <button
+          mat-flat-button
+          color="primary"
+          (click)="start()"
+          [disabled]="starting() || selectedDefinition() == null"
+        >
+          <mat-icon>play_arrow</mat-icon>
+          Start
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-card appearance="outlined" class="list-card">
+    <mat-card-content>
+      <table mat-table [dataSource]="instances()" class="instances-table">
+        <ng-container matColumnDef="instanceKey">
+          <th mat-header-cell *matHeaderCellDef>Instance</th>
+          <td mat-cell *matCellDef="let row" class="mono">{{ row.instanceKey.slice(0, 8) }}…</td>
+        </ng-container>
+
+        <ng-container matColumnDef="definitionKey">
+          <th mat-header-cell *matHeaderCellDef>Definition</th>
+          <td mat-cell *matCellDef="let row">{{ row.definitionKey }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="businessKey">
+          <th mat-header-cell *matHeaderCellDef>Business Key</th>
+          <td mat-cell *matCellDef="let row">@if (row.businessKey) { {{ row.businessKey }} } @else { — }</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="status-pill" [class]="statusClass(row.status)">{{ row.status }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="startedAt">
+          <th mat-header-cell *matHeaderCellDef>Started</th>
+          <td mat-cell *matCellDef="let row">{{ row.startedAt | date:'medium' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <button mat-icon-button matTooltip="Open" (click)="open(row.instanceKey)">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+            @if (row.status === 'ACTIVE') {
+              <button mat-icon-button matTooltip="Suspend" (click)="runAction('suspend', row)">
+                <mat-icon>pause_circle</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Cancel" matTooltipClass="tooltip-warn" (click)="runAction('cancel', row)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Terminate" matTooltipClass="tooltip-warn" (click)="terminate(row.instanceKey)">
+                <mat-icon>stop_circle</mat-icon>
+              </button>
+            }
+            @if (row.status === 'SUSPENDED') {
+              <button mat-icon-button matTooltip="Resume" (click)="runAction('resume', row)">
+                <mat-icon>play_circle</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+</div>

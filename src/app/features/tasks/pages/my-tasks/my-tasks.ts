@@ -16,6 +16,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { TaskService } from '../../../../core/services/task.service';
 import { AuthService } from '../../../../core/services/auth.service';
+import { CustomWorkflowService } from '../../../../core/services/custom-workflow.service';
 import { WorkflowTaskWorklistItem } from '../../../../core/models/task.model';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
@@ -45,6 +46,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 export class MyTasksPage implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly authService = inject(AuthService);
+  private readonly customWorkflowService: CustomWorkflowService = inject(CustomWorkflowService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -118,12 +120,16 @@ export class MyTasksPage implements OnInit {
   }
 
   claim(task: WorkflowTaskWorklistItem): void {
+    if (task.engineType === 'CUSTOM') {
+      this.claimCustom(task);
+      return;
+    }
     this.claiming.set(task.userTaskKey);
     this.taskService.claimTask(task.userTaskKey, { assignee: this.currentUser(), changedBy: this.currentUser() }).subscribe({
       next: () => {
         this.claiming.set(null);
         this.snackBar.open('Task claimed. Opening task…', 'Close', { duration: 2000 });
-        this.router.navigate(['/tasks', task.userTaskKey]);
+        this.openTask(task);
       },
       error: () => {
         this.claiming.set(null);
@@ -132,7 +138,26 @@ export class MyTasksPage implements OnInit {
     });
   }
 
+  private claimCustom(task: WorkflowTaskWorklistItem): void {
+    this.claiming.set(task.userTaskKey);
+    this.customWorkflowService.claimTask(task.userTaskKey, this.currentUser()).subscribe({
+      next: () => {
+        this.claiming.set(null);
+        this.snackBar.open('Task claimed. Opening instance…', 'Close', { duration: 2000 });
+        this.openTask(task);
+      },
+      error: () => {
+        this.claiming.set(null);
+        this.snackBar.open('Failed to claim custom task.', 'Close', { duration: 3000 });
+      },
+    });
+  }
+
   openTask(task: WorkflowTaskWorklistItem): void {
+    if (task.engineType === 'CUSTOM' && task.instanceKey) {
+      this.router.navigate(['/custom-workflow/instances', task.instanceKey]);
+      return;
+    }
     this.router.navigate(['/tasks', task.userTaskKey]);
   }
 

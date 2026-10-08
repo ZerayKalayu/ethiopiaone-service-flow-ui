@@ -1,0 +1,44 @@
+<div class="page">
+  <app-workflow-tabs />
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  @if (error()) {
+    <mat-card appearance="outlined" class="error-card">
+      <mat-card-content>{{ error() }}</mat-card-content>
+    </mat-card>
+  }
+
+  @if (instance(); as inst) {
+    <main class="flow-node">
+      <div class="flow-node__toolbar">
+        <a class="flow-node__back" routerLink="/custom-workflow/processes/{{ instanceKey }}">
+          <mat-icon>arrow_back</mat-icon>
+          Process Instances
+        </a>
+        <h1 class="flow-node__title">Flow Node "{{ nodeName() }}" {{ tokenId }} Metadata</h1>
+      </div>
+
+      <mat-card appearance="outlined" class="flow-node__card">
+        <mat-card-header>
+          <mat-card-title>Flow Node Metadata</mat-card-title>
+          <mat-card-subtitle>
+            {{ inst.definitionKey }} v{{ inst.definitionVersion }} · instance {{ instanceKey }}
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="json-block">
+            <div class="json-block__gutter">
+              @for (_ of jsonLines(); track $index) {
+                <div class="json-block__lineno">{{ $index + 1 }}</div>
+              }
+            </div>
+            <pre class="json-block__code">{{ metadataJson() }}</pre>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </main>
+  }
+</div>

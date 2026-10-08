@@ -5,9 +5,11 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   ApplicationDetailsResponse,
+  ApplicationSubmittedResponse,
   CitizenApplicationStatus,
   PagedResponse,
   ReviewDecisionRequest,
+  SubmitCitizenApplicationRequest,
 } from '../models/citizen-application.model';
 
 @Injectable({
@@ -27,6 +29,10 @@ export class CitizenApplicationService {
 
   getApplication(referenceNumber: string): Observable<ApplicationDetailsResponse> {
     return this.http.get<ApplicationDetailsResponse>(`${this.apiUrl}/application/${referenceNumber}`);
+  }
+
+  submitApplication(req: SubmitCitizenApplicationRequest): Observable<ApplicationSubmittedResponse> {
+    return this.http.post<ApplicationSubmittedResponse>(`${this.apiUrl}/submit`, req);
   }
 
   approveApplicationStatus(

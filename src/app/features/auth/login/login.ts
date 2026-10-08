@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -65,10 +66,25 @@ export class LoginPage {
           this.errorMessage.set(result.message);
         }
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.isLoading.set(false);
-        this.errorMessage.set('Cannot reach the server. Please try again later.');
+        this.errorMessage.set(this.describeError(err));
       },
     });
+  }
+
+  private describeError(err: HttpErrorResponse): string {
+    if (err.status === 0) {
+      return 'Cannot reach the server. Please try again later.';
+    }
+    const body = err.error as { message?: string; error?: string } | null;
+    const message = body?.message ?? body?.error;
+    if (message) {
+      return message;
+    }
+    if (err.status === 401 || err.status === 403) {
+      return 'Invalid username or password.';
+    }
+    return `Login failed (HTTP ${err.status}). Please try again later.`;
   }
 }

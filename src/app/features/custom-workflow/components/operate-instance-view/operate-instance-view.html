@@ -1,0 +1,351 @@
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+@if (error()) {
+  <mat-card appearance="outlined" class="error-card">
+    <mat-card-content>{{ error() }}</mat-card-content>
+  </mat-card>
+}
+
+@if (instance(); as inst) {
+  <mat-card appearance="outlined" class="operate-header">
+    <mat-card-content>
+      <div class="operate-header__left">
+        <span class="status-pill" [class]="statusClass(inst.status)">{{ inst.status }}</span>
+        <div class="operate-header__dates">
+          <span>Started <b>{{ inst.startDate }}</b></span>
+          @if (inst.endDate) {
+            <span>· Ended <b>{{ inst.endDate }}</b></span>
+          }
+        </div>
+      </div>
+      <div class="operate-header__actions">
+        @if (!readOnly) {
+          @if (inst.status === 'ACTIVE') {
+            <button mat-stroked-button [disabled]="actionBusy() !== null" (click)="runAction('suspend')">
+              <mat-icon>pause</mat-icon> Suspend
+            </button>
+            <button mat-stroked-button color="warn" [disabled]="actionBusy() !== null" (click)="runAction('cancel')">
+              <mat-icon>cancel</mat-icon> Cancel
+            </button>
+            <button mat-stroked-button color="warn" [disabled]="actionBusy() !== null" (click)="runAction('terminate')">
+              <mat-icon>stop</mat-icon> Terminate
+            </button>
+          }
+          @if (inst.status === 'SUSPENDED') {
+            <button mat-flat-button color="primary" [disabled]="actionBusy() !== null" (click)="runAction('resume')">
+              <mat-icon>play_arrow</mat-icon> Resume
+            </button>
+            <button mat-stroked-button color="warn" [disabled]="actionBusy() !== null" (click)="runAction('cancel')">
+              <mat-icon>cancel</mat-icon> Cancel
+            </button>
+          }
+          @if (inst.status === 'INCIDENT') {
+            <button mat-flat-button color="accent" [disabled]="actionBusy() !== null" (click)="runAction('resolve-incident')">
+              <mat-icon>healing</mat-icon> Resolve Incident
+            </button>
+            <button mat-stroked-button color="warn" [disabled]="actionBusy() !== null" (click)="runAction('cancel')">
+              <mat-icon>cancel</mat-icon> Cancel
+            </button>
+          }
+        }
+        <button mat-stroked-button (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  @if (inst.status === 'INCIDENT' && inst.incidentMessage) {
+    <mat-card appearance="outlined" class="incident-banner">
+      <mat-card-content>
+        <mat-icon>warning</mat-icon>
+        <div>
+          <b>Incident at {{ inst.incidentElementId || 'unknown element' }}</b>
+          <p>{{ inst.incidentMessage }}</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <div class="detail-grid">
+    <mat-card appearance="outlined" class="diagram-card">
+      @if (xmlLoading()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      }
+      <mat-card-content class="diagram-host">
+        <div #canvasHost class="diagram-canvas"></div>
+        @if (hoveredNode(); as node) {
+          <div
+            class="flow-node-popover"
+            [style.left.px]="node.x"
+            [style.top.px]="node.y"
+            (mouseenter)="onPopoverEnter()"
+            (mouseleave)="onPopoverLeave()"
+          >
+            <div class="flow-node-popover__head">
+              <span class="flow-node-popover__title" [title]="node.name">{{ node.name }}</span>
+              <span class="flow-node-popover__state" [class]="'flow-node-popover__state--' + node.state.toLowerCase()">
+                {{ node.state }}
+              </span>
+            </div>
+            <div class="flow-node-popover__row">
+              <span>Flow Node</span>
+              <b>{{ node.name }}</b>
+            </div>
+            <div class="flow-node-popover__row">
+              <span>Instance Key</span>
+              <code>{{ node.instanceKey }}</code>
+            </div>
+            <div class="flow-node-popover__row">
+              <span>Execution Duration</span>
+              <b>{{ node.durationText }}</b>
+            </div>
+            <div class="flow-node-popover__row">
+              <span>Retries Left</span>
+              <b>{{ node.retriesLeft }}</b>
+            </div>
+            <button type="button" class="flow-node-popover__view" (click)="openFlowNode(node)">
+              View <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        }
+        <div class="diagram-zoom">
+          <span class="diagram-zoom__label">Zoom</span>
+          <button mat-mini-fab
+                  class="diagram-zoom__btn"
+                  matTooltip="Zoom in diagram"
+                  (click)="zoomIn()">
+            <mat-icon>zoom_in</mat-icon>
+          </button>
+          <button mat-mini-fab
+                  class="diagram-zoom__btn"
+                  matTooltip="Zoom out diagram"
+                  (click)="zoomOut()">
+            <mat-icon>zoom_out</mat-icon>
+          </button>
+          <button mat-mini-fab
+                  class="diagram-zoom__btn"
+                  matTooltip="Reset diagram zoom"
+                  (click)="zoomReset()">
+            <mat-icon>fit_screen</mat-icon>
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="side-col">
+      <mat-card appearance="outlined" class="info-card">
+        <mat-card-header>
+          <mat-card-title>Instance</mat-card-title>
+          <mat-card-subtitle>{{ inst.definitionKey }} v{{ inst.definitionVersion }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-row"><span>Status</span><b>{{ inst.status }}</b></div>
+          <div class="info-row"><span>Business Key</span><b>{{ inst.businessKey || '—' }}</b></div>
+          <div class="info-row"><span>Started</span><b class="mono">{{ inst.startDate }}</b></div>
+          @if (inst.endDate) {
+            <div class="info-row"><span>Ended</span><b class="mono">{{ inst.endDate }}</b></div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="run-card">
+        <mat-card-header>
+          <mat-card-title>Running</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (runningElements(inst).length === 0) {
+            <p class="muted">No active elements.</p>
+          } @else {
+            @for (el of runningElements(inst); track el) {
+              <div class="run-row"><mat-icon>bolt</mat-icon><span>{{ el }}</span></div>
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="tasks-card">
+        <mat-card-header>
+          <mat-card-title>User Tasks</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (inst.tasks.length === 0) {
+            <p class="muted">No tasks.</p>
+          } @else {
+            @for (task of inst.tasks; track task.id) {
+              <div class="task-row">
+                <div class="task-row__main">
+                  <b>{{ task.taskName || task.elementId }}</b>
+                  <span class="mono">{{ task.elementId }}</span>
+                </div>
+                <span class="task-row__state">{{ task.state }}</span>
+              </div>
+
+              @if (!readOnly
+                && inst.status === 'ACTIVE'
+                && (task.state === 'CREATED' || task.state === 'ASSIGNED')
+                && canActOnTask(task)) {
+                <div class="task-complete">
+                  @if (gatewayVars(task).length > 0) {
+                    <div class="var-toggles">
+                      @for (v of gatewayVars(task); track v) {
+                        <mat-checkbox [checked]="isGatewayVarChecked(task, v)"
+                                      (change)="setGatewayVar(task, v, $event.checked)">
+                          {{ v }}
+                          @if (v === 'docValid') { <small>(approve docs)</small> }
+                          @if (v === 'paymentValid') { <small>(approve payment)</small> }
+                          @if (v === 'approved') { <small>(final approval)</small> }
+                        </mat-checkbox>
+                      }
+                    </div>
+                  }
+                  <mat-form-field appearance="outline" class="extra-json">
+                    <mat-label>Extra variables (JSON)</mat-label>
+                    <textarea matInput rows="2"
+                              [value]="extraJsonFor(task.id)"
+                              (input)="updateExtraJson(task.id, $any($event.target).value)"
+                              placeholder='{"note":"optional"}'></textarea>
+                  </mat-form-field>
+                  <button mat-flat-button color="primary"
+                          [disabled]="completeBusy()"
+                          (click)="completeActive(task)">
+                    <mat-icon>check_circle</mat-icon>
+                    {{ task.state === 'CREATED' ? 'Claim & Complete' : 'Complete' }}
+                  </button>
+                </div>
+              }
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <section class="history-pane">
+    <mat-card appearance="outlined" class="history-card">
+      <mat-card-header>
+        <mat-card-title>Instance History</mat-card-title>
+        <div class="history-toggles">
+          <mat-slide-toggle [checked]="showEndDate()" color="primary"
+                            (change)="showEndDate.set($event.checked)">
+            Show End Date
+          </mat-slide-toggle>
+          <mat-slide-toggle [checked]="showExecutionCount()" color="primary"
+                            (change)="showExecutionCount.set($event.checked)">
+            Show Execution Count
+          </mat-slide-toggle>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        @if (instanceHistory().length === 0) {
+          <p class="muted">No flow node execution recorded.</p>
+        } @else {
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Flow Node</th>
+                <th>Start Date</th>
+                @if (showEndDate()) {
+                  <th>End Date</th>
+                }
+                @if (showExecutionCount()) {
+                  <th>Execution Count</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of instanceHistory(); track row.elementId) {
+                <tr>
+                  <td class="history-table__node">
+                    {{ row.taskName }}
+                    <code>{{ row.elementId }}</code>
+                  </td>
+                  <td class="mono">{{ row.startedAt }}</td>
+                  @if (showEndDate()) {
+                    <td class="mono">{{ row.endedAt ?? '—' }}</td>
+                  }
+                  @if (showExecutionCount()) {
+                    <td>{{ row.executionCount }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <section class="vars-pane">
+    <mat-card appearance="outlined" class="vars-card">
+      <mat-card-header>
+        <mat-card-title>Variables</mat-card-title>
+        <mat-card-subtitle>Process instance variables</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (inst.variables && (inst.variables | keyvalue).length > 0) {
+          <div class="vars-grid">
+            @for (entry of inst.variables | keyvalue; track entry.key) {
+              <div class="info-row vars-grid__row">
+                <span>{{ entry.key }}</span>
+                <code>{{ entry.value }}</code>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="muted">No variables set.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </section>
+
+  <div class="log-grid">
+    <mat-card appearance="outlined" class="trace-card">
+      <mat-card-header>
+        <mat-card-title>State Transitions</mat-card-title>
+        <mat-card-subtitle>Operate-style trace</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (inst.transitions.length === 0) {
+          <p class="muted">No recorded transitions.</p>
+        } @else {
+          <div class="trace-list">
+            @for (t of inst.transitions; track $index) {
+              <div class="trace-row">
+                <span class="trace-row__transition">{{ t.transition }}</span>
+                <span class="trace-row__status">
+                  {{ t.fromStatus || '—' }} <mat-icon>arrow_forward</mat-icon> {{ t.toStatus }}
+                </span>
+                <span class="trace-row__meta">
+                  @if (t.elementId) { <code>{{ t.elementId }}</code> }
+                  @if (t.message) { <span>{{ t.message }}</span> }
+                </span>
+                <span class="trace-row__time">{{ t.occurredAt }}</span>
+              </div>
+            }
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card appearance="outlined" class="log-card">
+      <mat-card-header>
+        <mat-card-title>Activity</mat-card-title>
+        <mat-card-subtitle>Live over SSE</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (eventLog().length === 0) {
+          <p class="muted">Waiting for events…</p>
+        } @else {
+          <div class="log-list">
+            @for (event of eventLog(); track $index) {
+              <div class="log-row"><code>{{ event }}</code></div>
+            }
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+}

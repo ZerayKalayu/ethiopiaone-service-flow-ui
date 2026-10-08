@@ -138,3 +138,35 @@ export interface AdminAuditEntry {
   detail: string;
   createdAt: string;
 }
+
+export type FormFieldType = 'TEXT' | 'DATE' | 'ENUM' | 'NUMBER' | 'BOOLEAN';
+
+export interface FormField {
+  key: string;
+  label: string;
+  type: FormFieldType;
+  required: boolean;
+  allowedValues: string[];
+  min?: number | null;
+  max?: number | null;
+  maxLength?: number | null;
+}
+
+export interface ServiceFormSchema {
+  serviceId: string;
+  serviceCategory: string | null;
+  bpmnProcessId: string | null;
+  type: string | null;
+  title: string | null;
+  configured: boolean;
+  fields: FormField[];
+  /**
+   * The raw JSON Schema of the service's PUBLISHED package form (P4), or null
+   * on the YAML-configured fallback where only the lossy `fields` flattening
+   * exists. Preferred over `fields` for rendering: it carries enum choices,
+   * required flags, bounds and types that the flattening drops.
+   */
+  formSchema?: Record<string, unknown> | null;
+  /** The stable key of that published form; null on the YAML fallback. */
+  formKey?: string | null;
+}

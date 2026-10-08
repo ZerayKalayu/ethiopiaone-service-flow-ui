@@ -1,0 +1,771 @@
+// ============================================================
+// EthiopiaOne Operate - Processes Page
+// Camunda Operate-inspired design
+// ============================================================
+
+// --- Color tokens (enterprise BPM design) ---
+$cds-bg:              #f8f9fa;
+$cds-layer:            #ffffff;
+$cds-border:           #dee2e6;
+$cds-border-strong:    #adb5bd;
+$cds-text-primary:     #212529;
+$cds-text-secondary:   #6c757d;
+$cds-text-placeholder: #868e96;
+$cds-interactive:      #0d6efd;
+$cds-hover:            #e9ecef;
+$cds-selected:         #e9ecef;
+$status-active:        #0d6efd;
+$status-incident:      #dc3545;
+$status-suspended:     #ffc107;
+$status-completed:     #198754;
+$status-terminated:    #6c7574;
+$status-canceled:      #868e96;
+
+// ============================================================
+// Page wrapper
+// ============================================================
+.page {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: $cds-text-primary;
+  background: $cds-layer;
+}
+
+// ============================================================
+// Three-lane grid (Filter | Main | Operations)
+// ============================================================
+.operate {
+  display: grid;
+  gap: 0;
+  width: 100%;
+
+  // Default: Filter(240px) | Main(1fr) | Operations(280px)
+  grid-template-columns: 240px 1fr 280px;
+
+  // Filter collapsed → 32px lane, main expands
+  &--filter-collapsed {
+    grid-template-columns: 32px 1fr 280px;
+  }
+
+  // Ops collapsed → 32px lane, main expands
+  &--ops-collapsed {
+    grid-template-columns: 240px 1fr 32px;
+  }
+
+  // Both collapsed → main maximizes
+  &--filter-collapsed.operate--ops-collapsed {
+    grid-template-columns: 32px 1fr 32px;
+  }
+}
+
+// --- Collapsed vertical strip ----------------------------------
+.lane-strip {
+  background: $cds-layer;
+  border-right: 1px solid $cds-border;
+  padding: 12px 0;
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 100%;
+
+  &:last-child {
+    border-right: none;
+    border-left: 1px solid $cds-border;
+  }
+
+  &__btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: none;
+    padding: 8px 2px;
+    cursor: pointer;
+    width: 100%;
+    border-radius: 0;
+    color: $cds-text-secondary;
+
+    &:hover {
+      background: $cds-hover;
+    }
+
+    span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: $cds-text-secondary;
+    }
+
+    mat-icon {
+      font-size: 18px;
+      height: 18px;
+      width: 18px;
+      line-height: 18px;
+      color: $cds-text-secondary;
+    }
+  }
+}
+
+// ============================================================
+// Filter Panel (Left Sidebar)
+// ============================================================
+.filter-tile {
+  background: $cds-layer;
+  border-right: 1px solid $cds-border;
+  // Allow vertical growth when main area is tall
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  // Stick to top when content overflows
+  position: sticky;
+  top: 40px;
+  z-index: 10;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $cds-border-strong;
+    border-radius: 3px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid $cds-border;
+    gap: 8px;
+
+    .filter-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: $cds-interactive;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+
+      mat-icon {
+        font-size: 16px;
+        height: 16px;
+        width: 16px;
+        line-height: 16px;
+      }
+
+      &:hover {
+        background: $cds-hover;
+      }
+
+      &:focus-visible {
+        outline: 2px solid $cds-interactive;
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: $cds-text-secondary;
+    margin: 0 0 12px;
+  }
+
+  &__group {
+    padding: 0 16px 12px;
+    border-bottom: 1px solid $cds-border;
+    margin-bottom: 8px;
+
+    &:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+  }
+
+  &__group-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $cds-text-secondary;
+    margin: 0 0 8px;
+  }
+
+  &__field {
+    display: block;
+    width: 100%;
+    margin: 0 0 8px;
+
+    ::ng-deep .mat-mdc-text-field-wrapper {
+      border-radius: 4px;
+    }
+
+    ::ng-deep .mdc-notched-outline__leading,
+    ::ng-deep .mdc-notched-outline__notch,
+    ::ng-deep .mdc-notched-outline__trailing {
+      border-color: $cds-border !important;
+    }
+  }
+
+  &__field--small {
+    margin: 0 0 4px;
+  }
+
+  &__toggles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 16px;
+    border-top: 1px solid $cds-border;
+    margin-top: 6px;
+  }
+
+  &__parent-label {
+    font-weight: 600;
+    font-size: 12px;
+    color: $cds-text-primary;
+    margin: 0 0 4px;
+  }
+
+  &__children {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding-left: 24px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid $cds-border;
+
+    .mat-mdc-checkbox {
+      font-size: 12px;
+      color: $cds-text-secondary;
+    }
+  }
+
+  &__children:last-child {
+    border-bottom: none;
+  }
+
+  &__reset {
+    width: 100%;
+    margin: 8px 16px 0;
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid $cds-border-strong;
+    color: $cds-text-primary;
+    font-weight: 500;
+    font-size: 12px;
+    background: transparent;
+
+    &:hover {
+      background: $cds-hover;
+    }
+  }
+}
+
+// ============================================================
+// Main Process Area (Center)
+// ============================================================
+.main {
+  // No grid columns - takes remaining space
+  // min-width: 0 allows it to shrink below content width
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: $cds-layer;
+  // Allow horizontal shrink
+  flex: 1 1 auto;
+}
+
+// --- Diagram Card ---
+.diagram-card {
+  width: 100%;
+  margin: 8px 0;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  overflow: hidden;
+
+  ::ng-deep .mat-mdc-card-header {
+    padding: 12px 16px 8px;
+    border-bottom: 1px solid $cds-border;
+    background: $cds-layer;
+  }
+
+  ::ng-deep .mat-mdc-card-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    color: $cds-text-primary !important;
+    margin: 0;
+  }
+
+  ::ng-deep .mat-mdc-card-subtitle {
+    font-size: 11px !important;
+    color: $cds-text-secondary !important;
+    margin: 4px 0 0;
+  }
+
+  &__pid {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: $cds-text-secondary;
+    margin-left: 8px;
+    font-weight: 400;
+  }
+
+  &__ver {
+    font-size: 11px;
+    color: $cds-text-secondary;
+    margin-left: 6px;
+    font-weight: 400;
+  }
+
+  &__canvas {
+    height: 280px;
+    padding: 0 !important;
+    border-top: 1px solid $cds-border;
+    background: $cds-bg;
+  }
+}
+
+// --- Empty State ---
+.diagram-empty {
+  height: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  color: $cds-text-secondary;
+  padding: 24px 16px;
+
+  mat-icon {
+    font-size: 32px;
+    height: 32px;
+    width: 32px;
+    color: $cds-border-strong;
+    margin-bottom: 8px;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: $cds-text-primary;
+  }
+
+  p {
+    margin: 0;
+    font-size: 12px;
+    color: $cds-text-secondary;
+  }
+}
+
+.diagram-empty--loading {
+  font-size: 12px;
+}
+
+// --- Results Toolbar ---
+.results {
+  background: $cds-layer;
+  border-top: 1px solid $cds-border;
+  border-bottom: 1px solid $cds-border;
+  padding: 8px 16px;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    &__title {
+      font-size: 13px;
+      font-weight: 600;
+      color: $cds-text-primary;
+    }
+
+    &__count {
+      font-size: 11px;
+      color: $cds-text-secondary;
+    }
+  }
+}
+
+// --- Empty state -------------------------------------------------
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  color: $cds-text-secondary;
+
+  mat-icon {
+    font-size: 32px;
+    height: 32px;
+    width: 32px;
+    color: $cds-border-strong;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $cds-text-primary;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    color: $cds-text-secondary;
+  }
+}
+
+// --- Instance Table ---
+.instance-table {
+  width: 100%;
+  margin: 0;
+
+  ::ng-deep .mat-mdc-header-row {
+    background: $cds-bg;
+    height: 40px;
+  }
+
+  ::ng-deep .mat-mdc-header-cell {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: $cds-text-secondary;
+    border-bottom: 1px solid $cds-border-strong;
+    padding: 0 8px;
+  }
+
+  ::ng-deep .mat-mdc-cell {
+    font-size: 12px;
+    color: $cds-text-primary;
+    border-bottom: 1px solid $cds-border;
+    padding: 0 8px;
+
+    &.cell-name {
+      font-weight: 500;
+    }
+
+    &.cell-status {
+      white-space: nowrap;
+
+      &__text {
+        font-size: 11px;
+        color: $cds-text-secondary;
+        margin-left: 4px;
+      }
+    }
+
+    &.cell-key {
+      cursor: pointer;
+    }
+
+    &.instance-key-link {
+      color: $cds-interactive;
+      text-decoration: none;
+      font-weight: 500;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  ::ng-deep .mat-mdc-row {
+    height: 36px;
+    border-bottom: 1px solid $cds-border;
+    &:hover {
+      background: $cds-hover;
+    }
+  }
+
+  .select-cell {
+    width: 36px;
+    text-align: center;
+    padding: 0 4px;
+  }
+}
+
+// --- Status dots ---
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 4px;
+
+  &--active {
+    background: $status-active;
+    box-shadow: 0 0 0 2px rgba($status-active, 0.12);
+  }
+
+  &--incident {
+    background: $status-incident;
+    box-shadow: 0 0 0 2px rgba($status-incident, 0.12);
+  }
+
+  &--suspended {
+    background: $status-suspended;
+    box-shadow: 0 0 0 2px rgba($status-suspended, 0.12);
+  }
+
+  &--completed {
+    background: $status-completed;
+    box-shadow: 0 0 0 2px rgba($status-completed, 0.12);
+  }
+
+  &--terminated {
+    background: $status-terminated;
+    box-shadow: 0 0 0 2px rgba($status-terminated, 0.12);
+  }
+
+  &--canceled {
+    background: $status-canceled;
+    box-shadow: 0 0 0 2px rgba($status-canceled, 0.12);
+  }
+}
+
+// ============================================================
+// Operations Panel (Right Sidebar)
+// ============================================================
+.ops-tile {
+  background: $cds-layer;
+  border-left: 1px solid $cds-border;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 40px;
+  z-index: 10;
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 1px solid $cds-border;
+    gap: 8px;
+
+    &__title {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: $cds-text-secondary;
+    }
+  }
+
+  &__summary {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: $cds-text-secondary;
+    border-bottom: 1px solid $cds-border;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 12px;
+    border-bottom: 1px solid $cds-border;
+
+    button {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid $cds-border-strong;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 500;
+      color: $cds-text-primary;
+      background: transparent;
+      justify-content: flex-start;
+      gap: 4px;
+
+      mat-icon {
+        font-size: 14px;
+        margin-right: 4px;
+        flex-shrink: 0;
+      }
+
+      &:hover:not(:disabled) {
+        background: $cds-hover;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &__warn {
+    color: $status-incident !important;
+    border-color: rgba($status-incident, 0.3) !important;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+    padding: 6px 12px;
+    max-height: 200px;
+    overflow: auto;
+
+    &__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: transparent;
+
+      &__key {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: $cds-text-primary;
+        word-break: break-all;
+        font-size: 11px;
+      }
+
+      &__status {
+        font-weight: 600;
+        white-space: nowrap;
+        color: $status-active;
+
+        &--incident {
+          color: $status-incident;
+        }
+
+        &--suspended {
+          color: darken($status-suspended, 15%);
+        }
+
+        &--completed {
+          color: $status-completed;
+        }
+
+        &--terminated {
+          color: $status-terminated;
+        }
+
+        &--canceled {
+          color: $status-canceled;
+        }
+      }
+    }
+  }
+
+  &__empty {
+    padding: 12px;
+    font-size: 12px;
+    color: $cds-text-placeholder;
+    text-align: center;
+  }
+}
+
+// ============================================================
+// Responsive: stack layout on small screens
+// ============================================================
+@media (max-width: 768px) {
+  .operate {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-tile {
+    border-right: none;
+    border-bottom: 1px solid $cds-border;
+    position: static;
+    min-height: auto;
+  }
+
+  .ops-tile {
+    border-left: none;
+    border-top: 1px solid $cds-border;
+    position: static;
+    min-height: auto;
+  }
+
+  .main {
+    order: 3;
+  }
+}
+
+// ============================================================
+// Active state helpers
+// ============================================================
+.mat-button-activated {
+  background: $cds-interactive !important;
+  color: #ffffff !important;
+}
+
+// ============================================================
+// Deep-linked Process Instance (Operate-style centre pane)
+// ============================================================
+.instance-view {
+  padding: 8px 0;
+
+  &__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 8px;
+    font-size: 12px;
+    color: $cds-text-secondary;
+  }
+
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    color: $cds-interactive;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+
+    mat-icon {
+      font-size: 16px;
+      height: 16px;
+      width: 16px;
+      line-height: 16px;
+    }
+
+    &:hover {
+      background: $cds-hover;
+    }
+  }
+
+  &__sep {
+    color: $cds-border-strong;
+  }
+
+  &__current {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: $cds-text-primary;
+  }
+}

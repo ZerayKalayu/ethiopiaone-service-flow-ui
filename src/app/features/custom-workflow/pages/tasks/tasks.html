@@ -1,0 +1,107 @@
+<div class="page">
+  <app-page-header
+    title="Custom Task Worklist"
+    [subtitle]="'Custom engine · ' + tasks().length + ' tasks (' + stateFilter() + ')'"
+    icon="assignment"
+  ></app-page-header>
+
+  <div class="filter-bar">
+    <button
+      mat-raised-button
+      [color]="stateFilter() === 'CREATED' ? 'primary' : ''"
+      (click)="setState('CREATED')"
+    >Created</button>
+    <button
+      mat-raised-button
+      [color]="stateFilter() === 'ASSIGNED' ? 'primary' : ''"
+      (click)="setState('ASSIGNED')"
+    >Assigned</button>
+    <button
+      mat-raised-button
+      [color]="stateFilter() === 'COMPLETED' ? 'primary' : ''"
+      (click)="setState('COMPLETED')"
+    >Completed</button>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  }
+
+  <mat-card appearance="outlined" class="list-card">
+    <mat-card-content>
+      @if (tasks().length === 0) {
+        <p class="empty">No {{ stateFilter().toLowerCase() }} tasks.</p>
+      } @else {
+        <table mat-table [dataSource]="tasks()" class="tasks-table">
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef>ID</th>
+            <td mat-cell *matCellDef="let row">{{ row.id }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="instanceKey">
+            <th mat-header-cell *matHeaderCellDef>Instance</th>
+            <td mat-cell *matCellDef="let row" class="mono">{{ row.instanceKey.slice(0, 8) }}…</td>
+          </ng-container>
+
+          <ng-container matColumnDef="taskName">
+            <th mat-header-cell *matHeaderCellDef>Task</th>
+            <td mat-cell *matCellDef="let row">{{ row.taskName || row.elementId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="candidateGroups">
+            <th mat-header-cell *matHeaderCellDef>Roles</th>
+            <td mat-cell *matCellDef="let row">
+              <mat-chip-set>
+                @for (g of row.candidateGroups.split(','); track g) {
+                  <mat-chip>{{ g.trim() }}</mat-chip>
+                }
+              </mat-chip-set>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="assignee">
+            <th mat-header-cell *matHeaderCellDef>Assignee</th>
+            <td mat-cell *matCellDef="let row">@if (row.assignee) { {{ row.assignee }} } @else { — }</td>
+          </ng-container>
+
+          <ng-container matColumnDef="state">
+            <th mat-header-cell *matHeaderCellDef>State</th>
+            <td mat-cell *matCellDef="let row">
+              <app-status-badge [status]="row.state"></app-status-badge>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.state === 'CREATED') {
+                <button
+                  mat-flat-button
+                  color="primary"
+                  (click)="claim(row)"
+                  [disabled]="busy() === row.id || !canClaim(row)"
+                >
+                  <mat-icon>touch_app</mat-icon>
+                  Claim
+                </button>
+              }
+              @if (row.state === 'ASSIGNED' && row.assignee === currentUser()) {
+                <button
+                  mat-flat-button
+                  (click)="complete(row)"
+                  [disabled]="busy() === row.id"
+                >
+                  <mat-icon>check</mat-icon>
+                  Complete
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        </table>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

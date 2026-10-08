@@ -1,0 +1,74 @@
+<app-tasklist-header />
+
+<div class="tlb">
+  <div class="tlb__toolbar">
+    <mat-form-field appearance="outline" class="tlb__search">
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="text"
+        placeholder="Search Processes"
+        [ngModel]="search()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="tlb__filter">
+      <mat-select [ngModel]="formFilter()" (ngModelChange)="onFormFilterChange($event)">
+        <mat-option value="all">All Processes</mat-option>
+        <mat-option value="requires">Requires form input start</mat-option>
+        <mat-option value="not-requires">Does not require form input start</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="tlb__hint">
+    Browse and run processes published by your organization.
+  </div>
+
+  <div class="tlb__cards">
+    @for (process of filteredProcesses(); track process.id) {
+      <mat-card class="tlb-card">
+        <mat-card-content>
+          <div class="tlb-card__name">{{ process.name }}</div>
+          <div class="tlb-card__id">{{ process.bpmnProcessId }}</div>
+
+          <div class="tlb-card__chips">
+            <mat-chip>Version {{ process.version }}</mat-chip>
+            @if (process.active) {
+              <mat-chip>Active</mat-chip>
+            }
+            <mat-chip [class.tlb-card__form-chip]="process.hasStartForm">
+              {{ process.hasStartForm ? 'Requires form input' : 'No start form' }}
+            </mat-chip>
+          </div>
+
+          <div class="tlb-card__actions">
+            <button
+              mat-flat-button
+              color="primary"
+              [disabled]="starting() !== null"
+              (click)="start(process)"
+            >
+              @if (starting() === process.id) {
+                <mat-progress-spinner diameter="16" mode="indeterminate" />
+              }
+              Start process
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @empty {
+      @if (!loading()) {
+        <div class="tlb__empty">
+          <mat-icon>search_off</mat-icon>
+          <span>No processes match your search.</span>
+        </div>
+      }
+    }
+  </div>
+</div>

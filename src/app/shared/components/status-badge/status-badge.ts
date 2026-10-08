@@ -31,6 +31,10 @@ export class StatusBadge {
         return { class: 'completed', icon: 'verified' };
       case 'CANCELLED':
         return { class: 'cancelled', icon: 'block' };
+      case 'CREATED':
+        return { class: 'info', icon: 'add_circle' };
+      case 'ASSIGNED':
+        return { class: 'warning', icon: 'person' };
       default:
         return { class: '', icon: 'help_outline' };
     }

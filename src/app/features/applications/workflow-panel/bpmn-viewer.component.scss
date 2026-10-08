@@ -28,6 +28,10 @@
   background: #fafafa;
 }
 
+:host ::ng-deep .bjs-powered-by {
+  display: none !important;
+}
+
 .bpmn-placeholder {
   display: flex;
   flex-direction: column;

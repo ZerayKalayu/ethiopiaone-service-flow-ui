@@ -1,0 +1,84 @@
+.tlb {
+  max-width: 1100px;
+  padding: 20px 24px 40px;
+
+  &__toolbar {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  &__search {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  &__filter {
+    width: 300px;
+  }
+
+  &__hint {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #55606e;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  &__empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 48px 0;
+    color: #a2a8b5;
+
+    mat-icon {
+      font-size: 40px;
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+
+.tlb-card {
+  background: #ffffff;
+
+  &__name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+  }
+
+  &__id {
+    margin-top: 2px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12px;
+    color: #55606e;
+  }
+
+  &__chips {
+    margin-top: 10px;
+  }
+
+  &__form-chip {
+    background: #eef3ff;
+    color: #0f47af;
+  }
+
+  &__actions {
+    margin-top: 14px;
+    display: flex;
+    justify-content: flex-end;
+
+    button mat-progress-spinner {
+      margin-right: 8px;
+    }
+  }
+}

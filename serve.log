@@ -1,26 +1,684 @@
 [33m>[39m Building...
 [32m√[39m Building...
 [1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
-[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m13.21 kB[39m[2m | [22m
-[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m  [36m9.66 kB[39m[2m | [22m
-[32mchunk-VUJOFXKG.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m938 bytes[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m48.81 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
 [32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
 
-[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m23.90 kB[22m
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.01 kB[22m
 
 [1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
-[32mchunk-NW36GLPK.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m67.63 kB[39m[2m | [22m
-[32mchunk-24W3UIS6.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m60.23 kB[39m[2m | [22m
-[32mchunk-R32BFOWZ.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m37.55 kB[39m[2m | [22m
-[32mchunk-UBQ2IC3O.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m26.51 kB[39m[2m | [22m
-[32mchunk-TOHBCNR6.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m19.75 kB[39m[2m | [22m
-[32mchunk-DYSBVSPX.js[39m  [2m | [22m[2m-[22m                           [2m | [22m [36m13.40 kB[39m[2m | [22m
-[32mchunk-P4RQZ6RT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.80 kB[39m[2m | [22m
-[32mchunk-N4CLCYNV.js[39m  [2m | [22m[2mcitizen-applications-routes[22m [2m | [22m[36m481 bytes[39m[2m | [22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-IJHILAWE.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-3DV3USEG.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m109.15 kB[39m[2m | [22m
+[32mchunk-BIVPMBKN.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-V7D3IJRB.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-V4VDNIAJ.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LJZIUKUT.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-EWAV7PLS.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-HJFM6MUA.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-6ZAWAZMC.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-G3LGJ65J.js[39m  [2m | [22m[2mlogin[22m                       [2m | [22m [36m27.12 kB[39m[2m | [22m
+[32mchunk-CDNKFRAQ.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m25.74 kB[39m[2m | [22m
+[2m...and 19 more lazy chunks files. Use "--verbose" to show all the files.[22m
 
-Application bundle generation complete. [12.098 seconds] - 2026-08-17T06:59:05.191Z
+Application bundle generation complete. [18.546 seconds] - 2026-09-22T08:27:32.986Z
 
 Watch mode enabled. Watching for file changes...
 NOTE: Raw file sizes do not reflect development server per-request transformations.
-[1m[31mAn unhandled exception occurred: Port 4200 is already in use
-See "C:\Users\Yarez\AppData\Local\Temp\ng-1MaX5o\angular-errors.log" for further details.[39m[22m
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m4200[22m/[39m
+[2m[32m  ➜[39m[22m[2m  press [22m[1mh + enter[22m[2m to show help[22m
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-XJRBZ6MS.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-M2XOVTTV.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m109.45 kB[39m[2m | [22m
+[32mchunk-7JDP4JEV.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-Z7EYM6JB.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-M7KWJTTM.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [8.135 seconds] - 2026-09-22T08:34:27.081Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-RZKRVWDK.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-4IFLV3FM.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m109.14 kB[39m[2m | [22m
+[32mchunk-S26LLKSR.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-L3DHGSR3.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-6TD47ZLH.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.875 seconds] - 2026-09-22T08:34:43.623Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-ZK5GRRRS.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-5DRIHSZD.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m109.34 kB[39m[2m | [22m
+[32mchunk-Q6JTHAHE.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-LYUPV7T5.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-IMBTEU7J.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [6.871 seconds] - 2026-09-22T08:54:33.107Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-6SDCCRF6.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-ZF3EIHVI.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m109.34 kB[39m[2m | [22m
+[32mchunk-TMKLFHEN.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-3CA5RNGD.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-M26COZCF.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.812 seconds] - 2026-09-22T08:57:52.989Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-EUEYU3I4.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-472NV2LD.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m109.38 kB[39m[2m | [22m
+[32mchunk-H3CG2PGO.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-2LVX4AZR.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-FQETP7MG.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.876 seconds] - 2026-09-22T08:57:55.797Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-32ATK4H7.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BMZQQFUV.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m110.63 kB[39m[2m | [22m
+[32mchunk-E77S5WWP.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-CCCVI4SO.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-B7ABIYSI.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.081 seconds] - 2026-09-22T08:58:03.111Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-YG5BFKIW.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BSDW43CS.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m110.68 kB[39m[2m | [22m
+[32mchunk-UH4W3VHT.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-KQKA6JTW.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-TMUXDR2E.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.964 seconds] - 2026-09-22T08:58:10.043Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-6OBDIZCM.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-ZDN5IEPQ.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m110.73 kB[39m[2m | [22m
+[32mchunk-YANTDDOC.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-HUMSKNT6.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-WYCMGCPM.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.813 seconds] - 2026-09-22T08:58:15.686Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-U7G5BQ5T.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-6UW3SCUB.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m110.77 kB[39m[2m | [22m
+[32mchunk-2WGJHQEN.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-TQE7RZRB.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-OWF32JNS.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.038 seconds] - 2026-09-22T08:58:22.236Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-G2NZ4KT2.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-N7TA34GH.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m110.77 kB[39m[2m | [22m
+[32mchunk-5ZHO74YE.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-27WD3H6Q.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-YCMZ73NL.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [6.913 seconds] - 2026-09-22T09:16:57.300Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [3.039 seconds] - 2026-09-22T09:17:00.355Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.314 seconds] - 2026-09-22T09:17:05.319Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.710 seconds] - 2026-09-22T09:17:10.078Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.536 seconds] - 2026-09-22T09:17:31.529Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.645 seconds] - 2026-09-22T09:17:46.888Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m48.81 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.01 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-RLEHHIZR.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m114.12 kB[39m[2m | [22m
+[32mchunk-5RBNXAI6.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BIVPMBKN.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-V7D3IJRB.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-V4VDNIAJ.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LJZIUKUT.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-EWAV7PLS.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-HJFM6MUA.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-6ZAWAZMC.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-G3LGJ65J.js[39m  [2m | [22m[2mlogin[22m                       [2m | [22m [36m27.12 kB[39m[2m | [22m
+[32mchunk-CDNKFRAQ.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m25.74 kB[39m[2m | [22m
+[2m...and 19 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [0.642 seconds] - 2026-09-22T09:17:50.990Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-SYQISAKN.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m114.23 kB[39m[2m | [22m
+[32mchunk-V4MWOKGD.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-GNHWW52Z.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-F3GV3L5V.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-CP53WDCS.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.897 seconds] - 2026-09-22T09:17:52.426Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-676ECAAA.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m114.50 kB[39m[2m | [22m
+[32mchunk-F4OSII2W.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-VHJQLSHD.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-6LSQOLBL.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-L7BYL7W5.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.051 seconds] - 2026-09-22T09:18:08.512Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-7GNMPGGN.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.72 kB[39m[2m | [22m
+[32mchunk-IYQ7ROSU.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-DDGRFHYT.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-74ZKQENT.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-E26RONAD.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.073 seconds] - 2026-09-22T09:18:26.967Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-TJRZTLKU.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.72 kB[39m[2m | [22m
+[32mchunk-CBLFIGS7.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-Q42TPUZK.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-DRYCAZNU.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-JDGISWMN.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.769 seconds] - 2026-09-22T09:18:58.302Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-P2BHWCJX.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m116.06 kB[39m[2m | [22m
+[32mchunk-UEIP4VUC.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-EOE274QI.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-V62CZTOK.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-YX6X4IXV.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.080 seconds] - 2026-09-22T09:19:01.317Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-OLPDTFHM.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m116.68 kB[39m[2m | [22m
+[32mchunk-35LKAHIC.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-YTIYIXSD.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-UMS6TSZS.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-JOXRB2IV.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.213 seconds] - 2026-09-22T09:19:11.189Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [6.445 seconds] - 2026-09-22T09:22:23.180Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m48.81 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.01 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-XVXYJXNL.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m116.40 kB[39m[2m | [22m
+[32mchunk-F5HWRGJX.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BIVPMBKN.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-V7D3IJRB.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-V4VDNIAJ.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LJZIUKUT.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-EWAV7PLS.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-HJFM6MUA.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-6ZAWAZMC.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-G3LGJ65J.js[39m  [2m | [22m[2mlogin[22m                       [2m | [22m [36m27.12 kB[39m[2m | [22m
+[32mchunk-CDNKFRAQ.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m25.74 kB[39m[2m | [22m
+[2m...and 19 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [2.681 seconds] - 2026-09-22T09:22:25.906Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-FCFW2AVQ.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m116.37 kB[39m[2m | [22m
+[32mchunk-SROTDOA4.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-WJHD5LZ4.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-RVPN7OTE.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-2LH2KEIK.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [1.387 seconds] - 2026-09-22T09:22:28.395Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [0.893 seconds] - 2026-09-22T09:22:33.527Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m48.81 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.01 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-F22NV2W2.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m115.98 kB[39m[2m | [22m
+[32mchunk-C2KTJU4Q.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BIVPMBKN.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-V7D3IJRB.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-V4VDNIAJ.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LJZIUKUT.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-EWAV7PLS.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-HJFM6MUA.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-6ZAWAZMC.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-G3LGJ65J.js[39m  [2m | [22m[2mlogin[22m                       [2m | [22m [36m27.12 kB[39m[2m | [22m
+[32mchunk-CDNKFRAQ.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m25.74 kB[39m[2m | [22m
+[2m...and 19 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [0.952 seconds] - 2026-09-22T09:22:40.519Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-MODB6QUL.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.31 kB[39m[2m | [22m
+[32mchunk-N32NSIBD.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-6SX2TAGG.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-WWTZ7HUA.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-JRU4UUWH.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.289 seconds] - 2026-09-22T09:22:59.638Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-GL67R2JI.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.75 kB[39m[2m | [22m
+[32mchunk-RYLWJFI3.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-TK4IGKFW.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-D42CRO6I.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-VFVQ2BAM.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [5.118 seconds] - 2026-09-22T09:31:19.088Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [2.830 seconds] - 2026-09-22T12:02:19.970Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-RQYWPD3A.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.75 kB[39m[2m | [22m
+[32mchunk-J7GAYGJF.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-H6E2BXZ6.js[39m  [2m | [22m[2mmy-tasks[22m              [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-TMXWMDKY.js[39m  [2m | [22m[2minstances[22m             [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-IX33U7PT.js[39m  [2m | [22m[2mtasks[22m                 [2m | [22m [36m25.74 kB[39m[2m | [22m
+[32mchunk-YC52CTMN.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-WD7VFMCN.js[39m  [2m | [22m[2mdashboard[22m             [2m | [22m [36m11.04 kB[39m[2m | [22m
+[32mchunk-FSP2RBCB.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-ZDZ4WHDW.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m4.52 kB[39m[2m | [22m
+[32mchunk-HDKK36I4.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+[32mchunk-LWECZ7D3.js[39m  [2m | [22m[2mtasks-routes[22m          [2m | [22m[36m389 bytes[39m[2m | [22m
+
+Application bundle generation complete. [0.736 seconds] - 2026-09-22T12:02:22.935Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m48.81 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-CLVJ372J.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m115.75 kB[39m[2m | [22m
+[32mchunk-VPXJ4N7I.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-32NVU6OZ.js[39m  [2m | [22m[2mmy-tasks[22m              [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-WU53QVPZ.js[39m  [2m | [22m[2minstances[22m             [2m | [22m [36m30.91 kB[39m[2m | [22m
+[32mchunk-LLLOYZKD.js[39m  [2m | [22m[2mtasks[22m                 [2m | [22m [36m25.74 kB[39m[2m | [22m
+[32mchunk-SCDI542G.js[39m  [2m | [22m[2mcitizen-panel[22m         [2m | [22m [36m11.34 kB[39m[2m | [22m
+[32mchunk-AC7QCHEB.js[39m  [2m | [22m[2mdashboard[22m             [2m | [22m [36m11.04 kB[39m[2m | [22m
+[32mchunk-AJPFHUTT.js[39m  [2m | [22m[2minstance-detail[22m       [2m | [22m  [36m5.90 kB[39m[2m | [22m
+[32mchunk-NDHFZ423.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m4.91 kB[39m[2m | [22m
+[32mchunk-FLQRVQNS.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+[32mchunk-U6AUSX2R.js[39m  [2m | [22m[2mtasks-routes[22m          [2m | [22m[36m389 bytes[39m[2m | [22m
+
+Application bundle generation complete. [0.443 seconds] - 2026-09-22T12:02:27.489Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [15.592 seconds] - 2026-09-22T12:04:43.646Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.751 seconds] - 2026-09-22T12:04:45.490Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.039 seconds] - 2026-09-22T12:06:01.059Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.640 seconds] - 2026-09-22T12:06:02.731Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.694 seconds] - 2026-09-22T12:06:04.435Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [6.374 seconds] - 2026-09-22T12:07:15.593Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.967 seconds] - 2026-09-22T12:07:17.602Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [3.318 seconds] - 2026-09-22T12:08:01.634Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m49.13 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.33 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-57C5KSTW.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m115.75 kB[39m[2m | [22m
+[32mchunk-OPCM7BEH.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m112.35 kB[39m[2m | [22m
+[32mchunk-BIVPMBKN.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-V7D3IJRB.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-V4VDNIAJ.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LJZIUKUT.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-MCAIFOVC.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-HJFM6MUA.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-3VURL2BG.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m36.94 kB[39m[2m | [22m
+[32mchunk-GNILUYRH.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m [36m30.95 kB[39m[2m | [22m
+[32mchunk-4PIBQOG3.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[2m...and 23 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [1.790 seconds] - 2026-09-22T12:08:03.479Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m [36m49.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m [1mRaw size[22m
+[32mchunk-LG6O6GYW.js[39m  [2m | [22m[2mprocesses[22m      [2m | [22m [36m30.95 kB[39m[2m | [22m
+[32mchunk-2ZY4OQAL.js[39m  [2m | [22m[2mtasklist-routes[22m[2m | [22m[36m413 bytes[39m[2m | [22m
+
+Application bundle generation complete. [2.993 seconds] - 2026-09-22T12:27:39.734Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m49.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-5Z33JYHJ.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-HTX4YEHQ.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-H4HYEWMA.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-LHSRQAMK.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-BZOZETIH.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-KJ742QJS.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-GNUXIWIK.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m36.94 kB[39m[2m | [22m
+[32mchunk-UK7JJFRI.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m25.74 kB[39m[2m | [22m
+[32mchunk-EAKLG275.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m6.72 kB[39m[2m | [22m
+[32mchunk-7GJWPXIL.js[39m  [2m | [22m[2mcustom-workflow-routes[22m      [2m | [22m  [36m1.21 kB[39m[2m | [22m
+[32mchunk-PFTSSRFU.js[39m  [2m | [22m[2mcitizen-applications-routes[22m [2m | [22m[36m481 bytes[39m[2m | [22m
+[32mchunk-I7JKXE3Y.js[39m  [2m | [22m[2mtasklist-routes[22m             [2m | [22m[36m413 bytes[39m[2m | [22m
+[32mchunk-5EGNEXXL.js[39m  [2m | [22m[2mtasks-routes[22m                [2m | [22m[36m389 bytes[39m[2m | [22m
+
+Application bundle generation complete. [1.899 seconds] - 2026-09-22T12:27:43.282Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m49.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-R2BRNFRZ.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m108.55 kB[39m[2m | [22m
+[32mchunk-UIKOU35K.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [6.105 seconds] - 2026-09-22T12:32:31.055Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [2.150 seconds] - 2026-09-22T12:32:33.332Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [4.221 seconds] - 2026-09-22T12:32:48.124Z
+
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                        [2m | [22m [36m49.13 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                      [2m | [22m [36m38.52 kB[39m[2m | [22m
+[32mchunk-W5V4BJIP.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m5.10 kB[39m[2m | [22m
+[32mchunk-7JDDV6TT.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m3.80 kB[39m[2m | [22m
+[32mchunk-Y5RQAIA6.js[39m  [2m | [22m[2m-[22m                           [2m | [22m  [36m1.50 kB[39m[2m | [22m
+[32mchunk-JACH3X7S.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m190 bytes[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                   [2m | [22m [36m95 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m               [2m | [22m [1m98.33 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                       [2m | [22m [1mRaw size[22m
+[32mchunk-O6FGBXBU.js[39m  [2m | [22m[2mservice-catalog[22m             [2m | [22m[36m137.58 kB[39m[2m | [22m
+[32mchunk-57C5KSTW.js[39m  [2m | [22m[2m-[22m                           [2m | [22m[36m115.75 kB[39m[2m | [22m
+[32mchunk-M5Z25RKP.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m[36m108.32 kB[39m[2m | [22m
+[32mchunk-5Z33JYHJ.js[39m  [2m | [22m[2mapplication-detail-component[22m[2m | [22m [36m95.49 kB[39m[2m | [22m
+[32mchunk-ZSHH3HIY.js[39m  [2m | [22m[2mhome[22m                        [2m | [22m [36m94.14 kB[39m[2m | [22m
+[32mchunk-HTX4YEHQ.js[39m  [2m | [22m[2mtask-detail[22m                 [2m | [22m [36m85.12 kB[39m[2m | [22m
+[32mchunk-H4HYEWMA.js[39m  [2m | [22m[2mcitizen-application-review[22m  [2m | [22m [36m57.75 kB[39m[2m | [22m
+[32mchunk-VQQX4YI2.js[39m  [2m | [22m[2mprocess-management[22m          [2m | [22m [36m52.84 kB[39m[2m | [22m
+[32mchunk-7KMEN4ZQ.js[39m  [2m | [22m[2mapply[22m                       [2m | [22m [36m52.67 kB[39m[2m | [22m
+[32mchunk-LHSRQAMK.js[39m  [2m | [22m[2mcitizen-application-list[22m    [2m | [22m [36m39.42 kB[39m[2m | [22m
+[32mchunk-BZOZETIH.js[39m  [2m | [22m[2mmy-tasks[22m                    [2m | [22m [36m38.51 kB[39m[2m | [22m
+[32mchunk-KJ742QJS.js[39m  [2m | [22m[2mdashboard[22m                   [2m | [22m [36m38.40 kB[39m[2m | [22m
+[32mchunk-GNUXIWIK.js[39m  [2m | [22m[2mtasks[22m                       [2m | [22m [36m36.94 kB[39m[2m | [22m
+[32mchunk-LG6O6GYW.js[39m  [2m | [22m[2mprocesses[22m                   [2m | [22m [36m30.95 kB[39m[2m | [22m
+[32mchunk-4PIBQOG3.js[39m  [2m | [22m[2minstances[22m                   [2m | [22m [36m30.91 kB[39m[2m | [22m
+[2m...and 23 more lazy chunks files. Use "--verbose" to show all the files.[22m
+
+Application bundle generation complete. [2.202 seconds] - 2026-09-22T12:32:59.906Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m49.13 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-MBENQNS2.js[39m  [2m | [22m[2mprocesses[22m             [2m | [22m[36m104.24 kB[39m[2m | [22m
+[32mchunk-WAE6EMUG.js[39m  [2m | [22m[2mcustom-workflow-routes[22m[2m | [22m  [36m1.21 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.282 seconds] - 2026-09-22T12:33:18.522Z
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m[2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m [2m | [22m[36m49.13 kB[39m[2m | [22m
+
+Application bundle generation complete. [4.144 seconds] - 2026-09-22T12:36:17.232Z
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+
+No output file changes.
+
+Application bundle generation complete. [2.085 seconds] - 2026-09-22T12:36:26.377Z
+
+Component update sent to client(s).

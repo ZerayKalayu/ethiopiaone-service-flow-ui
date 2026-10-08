@@ -1,0 +1,99 @@
+<h2 mat-dialog-title class="dialog-title">
+  <mat-icon>check_circle</mat-icon>
+  Complete task
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <p class="dialog-msg">
+    You are about to complete <strong>{{ task.taskName }}</strong>
+    <span class="dialog-msg__sub">({{ task.elementId }})</span>.
+  </p>
+
+  @if (hasForm) {
+    <section class="form-panel">
+      <div class="form-panel__head">
+        <mat-icon>dynamic_form</mat-icon>
+        <div>
+          <div class="form-panel__title">
+            {{ form()?.title || 'Task form' }}
+          </div>
+          @if (form(); as boundForm) {
+            <div class="form-panel__sub">
+              Published form v{{ boundForm.version }} · submitted as process
+              variables
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (formLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      @if (formError(); as err) {
+        <div class="form-panel__error">
+          <mat-icon>warning</mat-icon>
+          <span>{{ err }}</span>
+        </div>
+      }
+
+      @if (form(); as boundForm) {
+        <ethio-form
+          [schema]="formSchema()"
+          [data]="formValues()"
+          (valueChanged)="onFormChanged($event)"
+        />
+      }
+    </section>
+  }
+
+  @if (hasForm && (form() || formError())) {
+    <mat-expansion-panel class="advanced">
+      <mat-expansion-panel-header>
+        <mat-panel-title>Advanced variables (JSON)</mat-panel-title>
+      </mat-expansion-panel-header>
+      <mat-form-field class="vars-field" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Extra variables (JSON, optional)</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          [ngModel]="completeJson()"
+          (ngModelChange)="completeJson.set($event)"
+          [placeholder]="variablesPlaceholder"
+        ></textarea>
+        @if (completeError()) {
+          <mat-error>{{ completeError() }}</mat-error>
+        }
+      </mat-form-field>
+    </mat-expansion-panel>
+  } @else {
+    <mat-form-field class="vars-field" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Completion variables (JSON, optional)</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        [ngModel]="completeJson()"
+        (ngModelChange)="completeJson.set($event)"
+        [placeholder]="variablesPlaceholder"
+      ></textarea>
+      @if (completeError()) {
+        <mat-error>{{ completeError() }}</mat-error>
+      }
+    </mat-form-field>
+    @if (!hasForm) {
+      <p class="dialog-hint">
+        No form is bound to this task. Type the completion variables as JSON —
+        gateway decisions such as <code>docValid</code>, <code>paymentValid</code>
+        or <code>approved</code> drive the application status.
+      </p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" type="button" (click)="confirm()">
+    <mat-icon>check</mat-icon>
+    {{ hasForm ? 'Submit form & complete task' : 'Complete task' }}
+  </button>
+</mat-dialog-actions>

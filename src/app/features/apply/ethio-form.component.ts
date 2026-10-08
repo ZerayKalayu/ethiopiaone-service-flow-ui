@@ -1,0 +1,404 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  NgZone,
+  OnChanges,
+  OnDestroy,
+  Output,
+  SimpleChanges,
+  ViewChild,
+  inject,
+} from "@angular/core";
+import type { FormField, ServiceFormSchema } from "../../core/models/service-catalog.model";
+
+/**
+ * Angular wrapper around `@bpmn-io/form-js`. The library owns the form: this
+ * component translates the backend's flat {@link FormField} list into a
+ * form-js schema, hands it to the library, and re-emits the library's submit
+ * and change events as ordinary Angular outputs. No parent needs to know
+ * form-js exists.
+ *
+ * form-js is imported dynamically so it stays out of the eager bundle, matching
+ * how bpmn-js is handled elsewhere in this app.
+ *
+ * The translation is exported so it can be tested without a DOM.
+ */
+
+/** The subset of the form-js `Form` instance this component drives. */
+export interface FormJsForm {
+  importSchema(schema: unknown, data?: Record<string, unknown>): Promise<unknown>;
+  on(
+    event: string,
+    handler: (payload: { data: Record<string, unknown>; errors: Record<string, string[]> }) => void
+  ): void;
+  destroy(): void;
+}
+
+/**
+ * Creates the form-js instance the component drives. May be async so the real
+ * implementation can load the library on demand.
+ */
+export type FormJsFactory = (container: Element) => FormJsForm | Promise<FormJsForm>;
+
+/**
+ * The real library, loaded on demand so it stays out of the eager bundle,
+ * matching how bpmn-js is handled elsewhere in this app.
+ */
+export const loadFormJs: FormJsFactory = async (container) => {
+  // The viewer subpackage directly: the umbrella `@bpmn-io/form-js` entry point
+  // also re-exports the editor and playground, which the citizen form does not
+  // need and which roughly double the chunk this import pulls down.
+  const { Form } = await import("@bpmn-io/form-js-viewer");
+  return new Form({ container }) as unknown as FormJsForm;
+};
+
+/**
+ * Maps the backend's `FormFieldType` onto form-js component types. Anything
+ * unrecognised degrades to a textfield rather than rendering nothing.
+ */
+const COMPONENT_TYPE: Record<string, string> = {
+  TEXT: 'textfield',
+  DATE: 'datepicker',
+  NUMBER: 'number',
+  BOOLEAN: 'checkbox',
+  ENUM: 'dropdown',
+};
+
+/**
+ * Turns the backend's flat field list into a form-js schema. Returns null when
+ * there is nothing to render, so the caller can show its empty state.
+ *
+ * Three shapes are accepted, in order: a form-js document (`components`), used
+ * as-is; a JSON Schema document (`properties`), translated by
+ * {@link fromJsonSchema} — this is the PUBLISHED package form the citizen
+ * /apply page now receives; and the legacy flat `fields` list.
+ */
+export function toFormSchema(schema: unknown): unknown | null {
+  if (!schema) {
+    return null;
+  }
+  // Already a form-js schema: use it as-is so schemas authored in the form-js
+  // editor work without translation.
+  if (Array.isArray((schema as { components?: unknown[] }).components)) {
+    return schema;
+  }
+  // The ServiceFormSchema carrier: a PUBLISHED package form rides along as
+  // `formSchema` (P4) and wins over the lossy `fields` flattening beneath it.
+  // Recurses so the raw document itself may be either shape.
+  const raw = (schema as { formSchema?: unknown }).formSchema;
+  if (raw && typeof raw === "object") {
+    return toFormSchema(raw);
+  }
+  const properties = (schema as { properties?: unknown }).properties;
+  if (properties && typeof properties === "object" && !Array.isArray(properties)) {
+    return fromJsonSchema(schema as Record<string, unknown>);
+  }
+  const fields = (schema as ServiceFormSchema).fields ?? [];
+  if (!Array.isArray(fields) || fields.length === 0) {
+    return null;
+  }
+  return { type: 'default', components: fields.map(toComponent) };
+}
+
+type UnknownRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): UnknownRecord {
+  return value && typeof value === "object" ? (value as UnknownRecord) : {};
+}
+
+/**
+ * JSON Schema back to a form-js document — the P4 read side of the modeler's
+ * `toJsonSchema` (form-schema-codec.ts), ported so the citizen renderer sees
+ * every field meaning the editor stored: `x-form-js-type` (so a dropdown comes
+ * back as a select, not a text field), enum choices, required flags, numeric
+ * bounds and lengths, and label/description. Fields land in a single vertical
+ * stack in property order; layout (rows/groups) has no JSON Schema home and
+ * stays lost, exactly as the modeler's forward direction documents.
+ */
+export function fromJsonSchema(jsonSchema: Record<string, unknown>): unknown | null {
+  const properties = asRecord(jsonSchema["properties"]);
+  const required = new Set(
+    Array.isArray(jsonSchema["required"]) ? (jsonSchema["required"] as string[]) : []
+  );
+
+  const components = Object.entries(properties).map(([key, raw]) => {
+    const property = asRecord(raw);
+    const allowed = Array.isArray(property["enum"]) ? (property["enum"] as unknown[]) : [];
+    // An enum with no recorded form-js type is a select, not a text field: the
+    // choices are in the schema, and rendering them as text would drop them.
+    const formJsType = String(
+      property["x-form-js-type"] ??
+        (allowed.length > 0 ? "select" : formJsTypeFor(String(property["type"] ?? "")))
+    );
+
+    const component: UnknownRecord = {
+      id: key,
+      key,
+      type: formJsType,
+      label: firstDefined(property["title"], property["label"]) ?? key,
+    };
+    if (property["description"] !== undefined) {
+      component["description"] = property["description"];
+    }
+    for (const attribute of ["min", "max", "maxLength"]) {
+      if (property[attribute] !== undefined) {
+        component[attribute] = property[attribute];
+      }
+    }
+    if (required.has(key)) {
+      component["validate"] = { required: true };
+    }
+    if (allowed.length > 0) {
+      component["valuesSource"] = "static";
+      component["values"] = allowed.map((value) => ({ value, label: String(value) }));
+    }
+    return component;
+  });
+
+  if (components.length === 0) {
+    return null;
+  }
+  return { type: "default", components };
+}
+
+/** The form-js component type for a JSON Schema primitive. */
+function formJsTypeFor(jsonSchemaType: string): string {
+  switch (jsonSchemaType) {
+    case "number":
+    case "integer":
+      return "number";
+    case "boolean":
+      return "checkbox";
+    default:
+      return "textfield";
+  }
+}
+
+/** The first argument that is neither undefined nor null. */
+function firstDefined(...values: unknown[]): unknown {
+  for (const value of values) {
+    if (value !== undefined && value !== null) return value;
+  }
+  return undefined;
+}
+
+/** One backend `FormField` to one form-js component. */
+function toComponent(field: FormField): Record<string, unknown> {
+  const component: Record<string, unknown> = {
+    key: field.key,
+    label: field.label || field.key,
+    type: COMPONENT_TYPE[field.type] ?? 'textfield',
+  };
+
+  if (field.required) {
+    component['validate'] = { required: true };
+  }
+  if (field.type === 'ENUM' && field.allowedValues?.length) {
+    component['valuesSource'] = 'static';
+    component['values'] = field.allowedValues.map((value) => ({
+      label: value,
+      value,
+    }));
+  }
+  if (field.min != null) {
+    component['min'] = field.min;
+  }
+  if (field.max != null) {
+    component['max'] = field.max;
+  }
+  if (field.maxLength != null) {
+    component['maxLength'] = field.maxLength;
+  }
+  return component;
+}
+
+@Component({
+  selector: "ethio-form",
+  standalone: true,
+  template: `
+    <div #formContainer class="ethio-form"></div>
+    @if (loading) {
+      <p class="ethio-form__empty">Loading form…</p>
+    } @else if (!hasFields) {
+      <p class="ethio-form__empty">No form schema available for this service.</p>
+    }
+  `,
+  styles: [
+    `
+      :host {
+        display: block;
+      }
+      .ethio-form {
+        font-family: inherit;
+      }
+      .ethio-form__empty {
+        margin: 0;
+        color: rgba(0, 0, 0, 0.6);
+        font-size: 14px;
+      }
+    `,
+  ],
+})
+export class EthioFormComponent implements AfterViewInit, OnChanges, OnDestroy {
+  @ViewChild("formContainer", { static: true }) formContainer!: ElementRef<HTMLDivElement>;
+
+  /**
+   * Either the backend's `ServiceFormSchema` (a `fields` list), a raw
+   * form-js schema (`components` array), or a JSON Schema document
+   * (`properties`) — the PUBLISHED package form. All three are translated by
+   * `toFormSchema`; form-js and JSON Schema shapes carry every field meaning,
+   * the flat `fields` list only what fits its lossy TEXT-only shape.
+   */
+  @Input() schema?: ServiceFormSchema | { components?: unknown[] } | null;
+
+  /** Seed values, applied when the schema is imported. */
+  @Input() data: Record<string, unknown> = {};
+
+  /**
+   * Fires on submit with the collected values. Only emitted when form-js
+   * reports no validation errors, so a consumer can treat it as "the user
+   * submitted a valid form".
+   */
+  @Output() submitted = new EventEmitter<Record<string, unknown>>();
+
+  /** Fires whenever a field value changes, before any submit. */
+  @Output() valueChanged = new EventEmitter<Record<string, unknown>>();
+
+  /** Fires when the user submits but form-js reports validation errors. */
+  @Output() validationFailed = new EventEmitter<Record<string, string[]>>();
+
+  /** Fires if the schema could not be rendered. */
+  @Output() renderError = new EventEmitter<string>();
+
+  private readonly zone = inject(NgZone);
+
+  /**
+   * How the form-js instance is obtained. Overridable so tests can drive the
+   * component without loading the library.
+   */
+  @Input() formFactory: FormJsFactory = loadFormJs;
+
+  private form: FormJsForm | null = null;
+  private viewReady = false;
+
+  /** Guards against a slow import resolving after a newer schema arrived. */
+  private renderToken = 0;
+
+  /**
+   * Until this timestamp a `data` input change is treated as the echo of a
+   * `valueChanged` we emitted (the host merges and feeds it back). Re-rendering
+   * on every echo rebuilds the form while the user is typing and destroys the
+   * focused field, so those echoes are suppressed.
+   */
+  private echoUntil = 0;
+
+  hasFields = false;
+
+  /** True while a schema is being fetched and rendered, so the empty state does not flash. */
+  loading = false;
+
+  ngAfterViewInit(): void {
+    this.viewReady = true;
+    void this.render();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // Re-render for either input. A new schema means a different form (the
+    // service changed); new seed data means the same form with fresh values.
+    if (changes["schema"] || changes["data"]) {
+      if (changes["schema"]) {
+        this.hasFields = this.resolveSchema() !== null;
+      }
+      if (this.viewReady && changes["schema"]) {
+        void this.render();
+      } else if (this.viewReady && changes["data"] && Date.now() < this.echoUntil) {
+        // Echo of our own emission — the form already holds these values.
+        return;
+      } else if (this.viewReady && changes["data"]) {
+        void this.render();
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.renderToken++;
+    this.form?.destroy();
+    this.form = null;
+  }
+
+  private async render(): Promise<void> {
+    if (!this.viewReady) {
+      return;
+    }
+    const token = ++this.renderToken;
+    const schema = this.resolveSchema();
+    if (!schema) {
+      // No form to show (service deselected or unconfigured): tear down whatever
+      // was rendered so the previous service's fields don't linger.
+      this.form?.destroy();
+      this.form = null;
+      this.hasFields = false;
+      this.loading = false;
+      return;
+    }
+
+    // Defer the flag past an await: `render` is called from ngOnChanges, which runs
+    // inside change detection, and mutating a bound field synchronously there
+    // trips NG0100.
+    await Promise.resolve();
+    if (token !== this.renderToken) {
+      return;
+    }
+    this.loading = true;
+    try {
+      // form-js renders outside Angular, so its own event handling does not
+      // trigger change detection per keystroke.
+      if (!this.form) {
+        const container = this.formContainer.nativeElement;
+        const factory = this.formFactory;
+        const form = await this.zone.runOutsideAngular(() => factory(container));
+        if (token !== this.renderToken) {
+          return;
+        }
+        this.form = form;
+        form.on("submit", (payload) => {
+          this.zone.run(() => {
+            if (payload.errors && Object.keys(payload.errors).length) {
+              this.validationFailed.emit(payload.errors);
+              return;
+            }
+            this.submitted.emit(payload.data ?? {});
+          });
+        });
+        form.on("changed", (payload) => {
+          this.echoUntil = Date.now() + 500;
+          this.zone.run(() => this.valueChanged.emit(payload?.data ?? {}));
+        });
+      }
+
+      await this.form!.importSchema(schema, this.data ?? {});
+      if (token !== this.renderToken) {
+        return;
+      }
+      this.hasFields = true;
+    } catch (err) {
+      if (token !== this.renderToken) {
+        return;
+      }
+      this.hasFields = false;
+      this.renderError.emit(err instanceof Error ? err.message : String(err));
+    } finally {
+      if (token === this.renderToken) {
+        this.loading = false;
+      }
+    }
+  }
+
+  /** Translates whichever schema shape arrived into a form-js schema. */
+  private resolveSchema(): unknown | null {
+    return toFormSchema(this.schema);
+  }
+}

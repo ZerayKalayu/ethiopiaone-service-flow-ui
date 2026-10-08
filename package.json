@@ -20,6 +20,8 @@
     "@angular/material": "^21.2.14",
     "@angular/platform-browser": "^21.2.19",
     "@angular/router": "^21.2.19",
+    "@bpmn-io/form-js": "^2.1.0",
+    "@bpmn-io/form-js-viewer": "^2.1.0",
     "bpmn-js": "^18.25.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

@@ -16,6 +16,8 @@ export interface WorkflowTaskWorklistItem {
   serviceCategory: string | null;
   applicantFullName: string | null;
   applicationStatus: string | null;
+  engineType?: 'CAMUNDA' | 'CUSTOM';
+  instanceKey?: string | null;
 }
 
 export interface WorkflowTaskDetail {

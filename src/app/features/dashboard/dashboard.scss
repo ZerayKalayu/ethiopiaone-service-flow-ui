@@ -17,6 +17,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
+
+  &--workload {
+    margin-top: 4px;
+  }
 }
 
 .kpi-card {
@@ -128,5 +132,56 @@
       var(--mat-sys-tertiary)
     );
     transition: width 0.5s ease;
+  }
+
+  &__fill--service {
+    background: linear-gradient(90deg, var(--mat-sys-tertiary), var(--mat-sys-primary));
+  }
+
+  &__fill--role {
+    background: linear-gradient(90deg, var(--mat-sys-primary), #f59e0b);
+  }
+
+  &__name {
+    font-size: 13px;
+    color: var(--mat-sys-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.volume-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 180px;
+  padding-top: 8px;
+
+  &__bar-wrap {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+  }
+
+  &__bar {
+    width: 100%;
+    min-height: 2px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(
+      180deg,
+      var(--mat-sys-tertiary),
+      var(--mat-sys-primary)
+    );
+    transition: height 0.4s ease;
+  }
+
+  &__axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--mat-sys-on-surface-variant);
   }
 }

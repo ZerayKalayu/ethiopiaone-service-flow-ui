@@ -1,0 +1,30 @@
+<h2 mat-dialog-title>Start process</h2>
+<mat-dialog-content>
+  <p class="start-info">{{ data.process.name }}</p>
+  <p class="start-meta">Process id {{ data.process.bpmnProcessId }} · version {{ data.process.version }}</p>
+
+  <mat-form-field class="start-field">
+    <mat-label>Business key (optional)</mat-label>
+    <input matInput [(ngModel)]="businessKey" placeholder="e.g. APP-2026-000001" />
+  </mat-form-field>
+
+  <mat-form-field class="start-field">
+    <mat-label>Start variables (JSON, optional)</mat-label>
+    <textarea
+      matInput
+      rows="6"
+      [(ngModel)]="variablesJson"
+      [placeholder]="variablesPlaceholder"
+    ></textarea>
+    @if (variablesInvalid) {
+      <mat-error>Must be a valid JSON object with string keys</mat-error>
+    }
+  </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="variablesInvalid" (click)="confirm()">
+    Start process
+  </button>
+</mat-dialog-actions>

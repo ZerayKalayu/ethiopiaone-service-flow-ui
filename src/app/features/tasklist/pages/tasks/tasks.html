@@ -1,0 +1,229 @@
+<app-tasklist-header />
+
+<div class="tl-layout">
+  <aside class="tl-layout__list">
+    <mat-card class="tl-sidebar">
+      <mat-card-content>
+        <div class="tl-sidebar__title">All open tasks</div>
+        <div class="tl-sidebar__subtitle">
+          {{ tasks().length }} task{{ tasks().length === 1 ? '' : 's' }} available
+        </div>
+
+        @if (loading()) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        @if (!loading() && tasks().length === 0) {
+          <div class="tl-sidebar__empty">
+            <mat-icon>task_alt</mat-icon>
+            <span>No open tasks</span>
+          </div>
+        }
+
+        <div class="tl-sidebar__items">
+          @for (task of tasks(); track task.id) {
+            <button
+              type="button"
+              class="tl-task"
+              [class.tl-task--selected]="selectedId() === task.id"
+              (click)="select(task.id)"
+            >
+              <div class="tl-task__top">
+                <span class="tl-task__name">{{ task.taskName || 'Unnamed task' }}</span>
+                <span class="tl-task__prio" [class]="priorityClass(task.priority)">
+                  {{ priorityLabel(task.priority) }}
+                </span>
+              </div>
+              <div class="tl-task__process">{{ task.processName || task.definitionKey }}</div>
+              <div class="tl-task__meta">
+                @if (task.businessKey) {
+                  <span>{{ task.businessKey }}</span>
+                }
+                @if (task.assignee) {
+                  <span>· {{ task.assignee }}</span>
+                }
+              </div>
+            </button>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </aside>
+
+  <main class="tl-layout__main">
+    @if (selected(); as task) {
+      <mat-card class="tl-detail">
+        <mat-card-content>
+          <div class="tl-detail__header">
+            <h2>{{ task.taskName || 'Unnamed task' }}</h2>
+            <app-status-badge [status]="task.state" />
+          </div>
+
+          <mat-chip-set class="tl-detail__chips">
+            <mat-chip [class]="priorityClass(task.priority)">
+              Priority {{ task.priority }} · {{ priorityLabel(task.priority) }}
+            </mat-chip>
+            <mat-chip>Process id {{ task.definitionKey }}</mat-chip>
+            @if (task.candidateGroups) {
+              <mat-chip>Roles: {{ task.candidateGroups.split(',').join(', ') }}</mat-chip>
+            }
+          </mat-chip-set>
+
+          <div class="tl-detail__grid">
+            <div class="tl-field">
+              <span class="tl-field__label">Process</span>
+              <span>{{ task.processName || task.definitionKey }}</span>
+            </div>
+            <div class="tl-field">
+              <span class="tl-field__label">Business key</span>
+              <span>{{ task.businessKey || '—' }}</span>
+            </div>
+            <div class="tl-field">
+              <span class="tl-field__label">Instance</span>
+              <span class="tl-mono">{{ task.instanceKey }}</span>
+            </div>
+            <div class="tl-field">
+              <span class="tl-field__label">Created</span>
+              <span>{{ task.createdAt | date: 'medium' }}</span>
+            </div>
+            <div class="tl-field">
+              <span class="tl-field__label">Assignee</span>
+              <span>{{ task.assignee || 'Unassigned' }}</span>
+            </div>
+          </div>
+
+          <div class="tl-detail__actions">
+            @if (canClaim(task)) {
+              <button
+                mat-flat-button
+                color="primary"
+                [disabled]="busy() !== null"
+                (click)="claim(task)"
+              >
+                <mat-icon>check_circle</mat-icon>
+                Claim
+              </button>
+            }
+
+            @if (canComplete(task)) {
+              @if (showFormPanel()) {
+                <section class="tl-detail__form">
+                  <div class="tl-detail__form-head">
+                    <mat-icon>dynamic_form</mat-icon>
+                    <div>
+                      <div class="tl-detail__form-title">
+                        {{ form()?.title || 'Task form' }}
+                      </div>
+                      @if (form(); as boundForm) {
+                        <div class="tl-detail__form-sub">
+                          Published form v{{ boundForm.version }} · submitted as process
+                          variables
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  @if (formLoading()) {
+                    <mat-progress-bar mode="indeterminate" />
+                  }
+
+                  @if (formError(); as err) {
+                    <div class="tl-detail__form-error">
+                      <mat-icon>warning</mat-icon>
+                      <span>{{ err }}</span>
+                    </div>
+                  }
+
+                  @if (form(); as boundForm) {
+                    <ethio-form
+                      [schema]="formSchema()"
+                      [data]="formValues()"
+                      (valueChanged)="onFormChanged($event)"
+                    />
+                  }
+
+                  @if (form() || formError()) {
+                    <mat-expansion-panel class="tl-detail__advanced">
+                      <mat-expansion-panel-header>
+                        <mat-panel-title>Advanced variables (JSON)</mat-panel-title>
+                      </mat-expansion-panel-header>
+                      <mat-form-field
+                        class="tl-detail__vars"
+                        appearance="outline"
+                      >
+                        <mat-label>Extra variables (JSON, optional)</mat-label>
+                        <textarea
+                          matInput
+                          rows="3"
+                          [(ngModel)]="completeJson"
+                          [placeholder]="variablesPlaceholder"
+                        ></textarea>
+                        @if (completeError()) {
+                          <mat-error>{{ completeError() }}</mat-error>
+                        }
+                      </mat-form-field>
+                    </mat-expansion-panel>
+                  } @else {
+                    <mat-form-field class="tl-detail__vars" appearance="outline">
+                      <mat-label>Complete variables (JSON, optional)</mat-label>
+                      <textarea
+                        matInput
+                        rows="3"
+                        [(ngModel)]="completeJson"
+                        [placeholder]="variablesPlaceholder"
+                      ></textarea>
+                      @if (completeError()) {
+                        <mat-error>{{ completeError() }}</mat-error>
+                      }
+                    </mat-form-field>
+                  }
+                </section>
+
+                <button
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="busy() !== null"
+                  (click)="complete(task)"
+                >
+                  <mat-icon>check</mat-icon>
+                  Submit form &amp; complete task
+                </button>
+              } @else {
+                <mat-form-field class="tl-detail__vars" appearance="outline">
+                  <mat-label>Complete variables (JSON, optional)</mat-label>
+                  <textarea
+                    matInput
+                    rows="3"
+                    [(ngModel)]="completeJson"
+                    [placeholder]="variablesPlaceholder"
+                  ></textarea>
+                  @if (completeError()) {
+                    <mat-error>{{ completeError() }}</mat-error>
+                  }
+                </mat-form-field>
+                <button
+                  mat-flat-button
+                  color="primary"
+                  [disabled]="busy() !== null"
+                  (click)="complete(task)"
+                >
+                  <mat-icon>check</mat-icon>
+                  Complete task
+                </button>
+              }
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    } @else {
+      <div class="tl-welcome">
+        <h1>Welcome to Tasklist</h1>
+        <p>
+          Here you can perform user tasks you specify through your BPMN diagram
+          and forms.
+        </p>
+        <p class="tl-welcome__hint">Select a task to view its details.</p>
+      </div>
+    }
+  </main>
+</div>

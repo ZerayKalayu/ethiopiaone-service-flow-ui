@@ -17,6 +17,7 @@ import {
   ServiceRequest,
   ServiceTypeRequest,
   AdminAuditEntry,
+  ServiceFormSchema,
 } from '../models/service-catalog.model';
 
 @Injectable({ providedIn: 'root' })
@@ -95,6 +96,12 @@ export class ServiceCatalogService {
   }
   deleteDocument(id: string): Observable<void> {
     return this.http.delete<void>(`${this.base}/documents/${id}`);
+  }
+
+  // ---- Dynamic form schema (schema-driven apply) ----
+  getFormSchema(serviceId: string, type?: string): Observable<ServiceFormSchema> {
+    const params = type ? `?type=${encodeURIComponent(type)}` : '';
+    return this.http.get<ServiceFormSchema>(`${this.base}/services/${serviceId}/form-schema${params}`);
   }
 
   // ---- Process Deployments ----

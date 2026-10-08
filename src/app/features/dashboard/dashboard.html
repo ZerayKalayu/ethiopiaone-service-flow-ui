@@ -1,6 +1,6 @@
 <app-page-header
   title="Operational Dashboard"
-  subtitle="Live overview of citizen applications across the service flow"
+  subtitle="Live overview of applications and workflow workload"
   icon="dashboard"
 >
 </app-page-header>
@@ -21,13 +21,33 @@
 
 @if (!dashboard.isLoading() && !dashboard.errorMessage()) {
   <div class="kpi-grid">
-    @for (kpi of kpis; track kpi.label) {
+    @for (kpi of applicationKpis; track kpi.label) {
       <mat-card class="kpi-card" [class]="toneClass(kpi.tone)" appearance="outlined">
         <mat-card-content>
           <div class="kpi-card__icon">
             <mat-icon>{{ kpi.icon }}</mat-icon>
           </div>
           <div class="kpi-card__value">{{ kpi.value() }}</div>
+          <div class="kpi-card__label">{{ kpi.label }}</div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+
+  <div class="kpi-grid kpi-grid--workload">
+    @for (kpi of workloadKpis; track kpi.label) {
+      <mat-card class="kpi-card" [class]="toneClass(kpi.tone)" appearance="outlined">
+        <mat-card-content>
+          <div class="kpi-card__icon">
+            <mat-icon>{{ kpi.icon }}</mat-icon>
+          </div>
+          <div class="kpi-card__value">
+            @if (kpi.label.startsWith('Avg')) {
+              {{ formatAvgDays(dashboard.avgProcessingDays()) }}
+            } @else {
+              {{ kpi.value() }}
+            }
+          </div>
           <div class="kpi-card__label">{{ kpi.label }}</div>
         </mat-card-content>
       </mat-card>
@@ -65,36 +85,84 @@
 
     <mat-card class="panel" appearance="outlined">
       <mat-card-header>
-        <mat-card-title>Recent applications</mat-card-title>
+        <mat-card-title>Applications by service</mat-card-title>
       </mat-card-header>
       <mat-card-content>
-        @if (dashboard.recentApplications().length) {
-          <mat-nav-list>
-            @for (app of dashboard.recentApplications(); track app.referenceNumber) {
-              <a mat-list-item [routerLink]="['/applications', app.referenceNumber, 'review']">
-                <mat-icon matListItemIcon>description</mat-icon>
-                <span matListItemTitle>{{ app.serviceName }}</span>
-                <span matListItemLine>
-                  <code>{{ app.referenceNumber }}</code>
-                  &middot; {{ app.applicantName }}
-                </span>
-                <span matListItemMeta>
-                  <app-status-badge [status]="app.applicationStatus" />
-                </span>
-              </a>
-              <mat-divider />
+        @if (dashboard.applicationsByService().length) {
+          <div class="status-bars">
+            @for (stat of dashboard.applicationsByService(); track stat.label) {
+              <div class="status-bar">
+                <div class="status-bar__row">
+                  <span class="status-bar__name">{{ stat.label }}</span>
+                  <span class="status-bar__count">{{ stat.count }}</span>
+                </div>
+                <div class="status-bar__track">
+                  <div
+                    class="status-bar__fill status-bar__fill--service"
+                    [style.width.%]="(stat.count / maxServiceCount()) * 100"
+                  ></div>
+                </div>
+              </div>
             }
-          </mat-nav-list>
+          </div>
         } @else {
-          <p class="panel-empty">No recent applications.</p>
+          <p class="panel-empty">No application data yet.</p>
         }
       </mat-card-content>
-      <mat-card-actions align="end">
-        <a mat-button color="primary" [routerLink]="['/applications']">
-          View all applications
-          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
-        </a>
-      </mat-card-actions>
+    </mat-card>
+
+    <mat-card class="panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Task workload by role</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (dashboard.tasksByRole().length) {
+          <div class="status-bars">
+            @for (stat of dashboard.tasksByRole(); track stat.label) {
+              <div class="status-bar">
+                <div class="status-bar__row">
+                  <span class="status-bar__name">{{ stat.label || 'Unassigned' }}</span>
+                  <span class="status-bar__count">{{ stat.count }}</span>
+                </div>
+                <div class="status-bar__track">
+                  <div
+                    class="status-bar__fill status-bar__fill--role"
+                    [style.width.%]="(stat.count / maxTaskCount()) * 100"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="panel-empty">No open workflow tasks.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Applications per day (last 30 days)</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (dashboard.applicationsByDay().length) {
+          <div class="volume-chart">
+            @for (point of dashboard.applicationsByDay(); track point.date) {
+              <div class="volume-chart__bar-wrap" [title]="point.date + ': ' + point.count">
+                <div
+                  class="volume-chart__bar"
+                  [style.height.%]="barHeight(point.count)"
+                ></div>
+              </div>
+            }
+          </div>
+          <div class="volume-chart__axis">
+            <span>{{ oldestPointLabel() }}</span>
+            <span>today</span>
+          </div>
+        } @else {
+          <p class="panel-empty">No application volume data yet.</p>
+        }
+      </mat-card-content>
     </mat-card>
   </div>
 }

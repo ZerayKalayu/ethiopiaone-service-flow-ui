@@ -1,0 +1,107 @@
+:host {
+  display: block;
+  padding: 24px;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.apply {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 20px;
+
+  &__progress {
+    margin-top: 16px;
+  }
+
+  &__picker {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+
+    mat-form-field {
+      min-width: 320px;
+      flex: 1 1 320px;
+    }
+  }
+
+  &__category,
+  &__cost {
+    font-size: 0.85em;
+    color: #55606e;
+  }
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 0 20px;
+    padding-top: 8px;
+  }
+
+  &__required {
+    color: #b3261e;
+  }
+
+  &__missing {
+    margin-top: 8px;
+  }
+
+  &__json {
+    width: 100%;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+
+    button {
+      min-height: 44px;
+    }
+
+    mat-progress-bar {
+      flex: 1;
+    }
+  }
+
+  &__result {
+    text-align: center;
+    padding: 16px;
+
+    mat-card-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+    }
+
+    &-ref,
+    &-status {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    &-msg {
+      color: #55606e;
+      margin: 0 0 8px;
+    }
+
+    a,
+    button {
+      margin: 4px;
+    }
+  }
+}
+
+.is-invalid {
+  border-color: #b3261e;
+}

@@ -50,7 +50,7 @@ export class HomePage {
       icon: 'account_tree',
       title: 'Workflow Orchestration',
       description:
-        'Model each public service once and orchestrate verification, payment, review and issuance on the Camunda engine.',
+        'Model each public service once and orchestrate verification, payment, review and issuance on the Malam engine.',
     },
     {
       icon: 'dashboard',

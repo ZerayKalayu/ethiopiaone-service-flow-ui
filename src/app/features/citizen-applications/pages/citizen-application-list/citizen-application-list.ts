@@ -125,6 +125,10 @@ export class CitizenApplicationList implements OnInit {
     this.router.navigate(['/applications', referenceNumber, 'workflow']);
   }
 
+  openStatus(referenceNumber: string): void {
+    this.router.navigate(['/applications', referenceNumber, 'status']);
+  }
+
   private applyPage(response: PagedResponse): void {
     this.applications.set(response.content);
     this.totalElements.set(response.totalElements);

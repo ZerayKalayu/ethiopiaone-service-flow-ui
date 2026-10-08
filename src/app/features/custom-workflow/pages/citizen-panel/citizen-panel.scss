@@ -1,0 +1,31 @@
+.app-card {
+  margin-bottom: 16px;
+}
+
+.engine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  background: #f6f7f9;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+.engine-chip mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #c9a227;
+}
+
+.empty-card {
+  margin-top: 16px;
+}
+
+.empty-card mat-card-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #55606e;
+}
