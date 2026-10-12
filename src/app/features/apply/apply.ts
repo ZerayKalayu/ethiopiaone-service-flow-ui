@@ -301,7 +301,7 @@ export class ApplyPage implements OnInit {
       serviceCategory: this.categoryName() || svc.name,
       serviceType: this.selectedType()?.typeCode ?? null,
       applicantInfo: { ...this.applicant },
-      serviceFormData: this.activeSchema() ? normalizeFormData(this.values) : this.parsedJson,
+      serviceFormData: this.activeSchema() ? this.values : this.parsedJson,
       uploadedDocuments: [],
     };
 
@@ -331,13 +331,4 @@ function sameValues(a: Record<string, unknown>, b: Record<string, unknown>): boo
     return false;
   }
   return aKeys.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]));
-}
-
-function normalizeFormData(values: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [
-      key,
-      typeof value === 'boolean' ? String(value) : value,
-    ])
-  );
 }
