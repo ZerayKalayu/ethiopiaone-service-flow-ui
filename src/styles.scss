@@ -94,3 +94,17 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+// ---------------------------------------------------------------------------
+// bpmn.io watermarks
+// ---------------------------------------------------------------------------
+// The bpmn-js viewer and the form-js viewer both inject a "Powered by bpmn.io"
+// link into their containers. It is decorative branding, not part of the
+// document, so it is hidden here globally (same approach as the Malam Workflow
+// Modeler) — covering the citizen /apply form, the application workflow panel's
+// BPMN viewer, and the embedded custom-workflow modeler in one place. The form
+// area reflows into the freed space, so nothing shifts.
+.bjs-powered-by,
+.fjs-powered-by {
+  display: none !important;
+}

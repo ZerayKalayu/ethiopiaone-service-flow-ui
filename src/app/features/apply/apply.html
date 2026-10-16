@@ -39,7 +39,7 @@
     <mat-card-header>
       <mat-icon mat-card-avatar>storefront</mat-icon>
       <mat-card-title>1 · Choose a service</mat-card-title>
-      <mat-card-subtitle>Public service and sub-type</mat-card-subtitle>
+      <mat-card-subtitle>Choose the service you need</mat-card-subtitle>
     </mat-card-header>
     <mat-card-content class="apply__picker">
       <mat-form-field appearance="outline">
@@ -62,7 +62,7 @@
         appearance="outline"
         *ngIf="selectedService() && serviceTypes().length > 0"
       >
-        <mat-label>Sub-type</mat-label>
+        <mat-label>What would you like to do?</mat-label>
         <mat-select
           [(ngModel)]="selectedTypeCode"
           (selectionChange)="onTypeChange()"

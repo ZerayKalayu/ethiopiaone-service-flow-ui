@@ -44,7 +44,8 @@ function rawRequiredFields(raw: Record<string, unknown>): FormField[] {
 }
 
 /**
- * Schema-driven citizen apply flow: pick a public service (+ sub-type), render
+ * Schema-driven citizen apply flow: pick a public service (then what they'd like
+ * to do with it), render
  * its dynamic form from the backend form schema, collect applicant details and
  * submit. Services without a configured schema fall back to a free-form JSON
  * editor (generic-JSON submissions stay supported).
