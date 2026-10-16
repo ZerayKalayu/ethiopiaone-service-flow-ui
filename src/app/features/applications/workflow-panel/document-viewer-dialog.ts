@@ -144,7 +144,7 @@ export class DocumentViewerDialog implements OnInit {
 
   ngOnInit(): void {
     const bucket = this.data.bucketName || 'citizen-docs';
-    this.rawUrl = `http://localhost:9000/${bucket}/${this.data.objectName}`;
+    this.rawUrl = `/minio/${bucket}/${this.data.objectName}`;
     this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.rawUrl);
   }
 }

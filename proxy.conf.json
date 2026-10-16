@@ -1,0 +1,15 @@
+{
+  "/api": {
+    "target": "http://localhost:8084",
+    "changeOrigin": true,
+    "secure": false
+  },
+  "/minio": {
+    "target": "http://localhost:9000",
+    "changeOrigin": true,
+    "secure": false,
+    "pathRewrite": {
+      "^/minio": ""
+    }
+  }
+}
