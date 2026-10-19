@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -12,6 +12,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { DatePipe } from '@angular/common';
 
 import { CitizenApplicationService } from '../../../../core/services/citizen-application.service';
+import { AuthService } from '../../../../core/services/auth.service';
 import {
   CitizenApplicationStatus,
   CitizenApplicationSummary,
@@ -42,6 +43,14 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 export class CitizenApplicationList implements OnInit {
   private readonly service = inject(CitizenApplicationService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+
+  /**
+   * Citizens only ever receive their own applications from the backend, so the
+   * page is worded as a personal list for them and as a management view for
+   * agency officers / super admins.
+   */
+  protected readonly isCitizen = computed(() => this.auth.userRole() === 'CITIZEN');
 
   protected readonly columns = [
     'referenceNumber',
@@ -127,6 +136,10 @@ export class CitizenApplicationList implements OnInit {
 
   openStatus(referenceNumber: string): void {
     this.router.navigate(['/applications', referenceNumber, 'status']);
+  }
+
+  applyForService(): void {
+    this.router.navigate(['/apply']);
   }
 
   private applyPage(response: PagedResponse): void {

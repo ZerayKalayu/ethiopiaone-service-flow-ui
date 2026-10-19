@@ -1,7 +1,11 @@
 <div class="page">
   <app-page-header
-    title="Citizen Applications"
-    subtitle="Search, review and manage every submitted application"
+    [title]="isCitizen() ? 'My Applications' : 'Citizen Applications'"
+    [subtitle]="
+      isCitizen()
+        ? 'Track the applications you have submitted'
+        : 'Search, review and manage every submitted application'
+    "
     icon="description"
   >
     <div pageHeaderActions>
@@ -173,7 +177,15 @@
       } @else {
         <div class="list-state">
           <mat-icon>inbox</mat-icon>
-          <p>No applications found.</p>
+          @if (isCitizen()) {
+            <p>You have not submitted any applications yet.</p>
+            <button mat-flat-button color="primary" type="button" (click)="applyForService()">
+              <mat-icon>how_to_reg</mat-icon>
+              Apply for a service
+            </button>
+          } @else {
+            <p>No applications found.</p>
+          }
         </div>
       }
     </mat-card-content>
