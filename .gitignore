@@ -47,3 +47,11 @@ Thumbs.db
 .opencode/
 opencode.json
 opencode*
+
+# Build artifacts
+build*.log
+build_output.txt
+serve*.log
+.e2e-serve.log
+zz-*.cjs
+zz-*.mjs
