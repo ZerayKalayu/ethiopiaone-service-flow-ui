@@ -27,15 +27,6 @@ export const routes: Routes = [
       import('./features/deploy/deploy').then((m) => m.DeployPage),
   },
   {
-    path: 'processes',
-    canActivate: [authGuard, roleGuard],
-    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
-    loadChildren: () =>
-      import('./features/process-management/process-management.routes').then(
-        (m) => m.PROCESS_MANAGEMENT_ROUTES,
-      ),
-  },
-  {
     path: 'service-catalog',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },

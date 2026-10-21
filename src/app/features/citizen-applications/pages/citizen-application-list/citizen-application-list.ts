@@ -9,6 +9,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { DatePipe } from '@angular/common';
 
 import { CitizenApplicationService } from '../../../../core/services/citizen-application.service';
@@ -33,6 +34,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
     MatPaginatorModule,
     MatTableModule,
     MatChipsModule,
+    MatTooltipModule,
     DatePipe,
     PageHeader,
     StatusBadge,
@@ -128,10 +130,6 @@ export class CitizenApplicationList implements OnInit {
 
   review(referenceNumber: string): void {
     this.router.navigate(['/applications', referenceNumber, 'review']);
-  }
-
-  openWorkflow(referenceNumber: string): void {
-    this.router.navigate(['/applications', referenceNumber, 'workflow']);
   }
 
   openStatus(referenceNumber: string): void {

@@ -222,7 +222,7 @@ describe('EthioFormComponent', () => {
       type: 'default',
       components: [
         { key: 'fullName', label: 'Full Name', type: 'textfield' },
-        { key: 'dateOfBirth', label: 'Date of birth', type: 'datepicker' },
+        { key: 'dateOfBirth', label: 'Date of birth', type: 'datetime' },
       ],
     });
   });

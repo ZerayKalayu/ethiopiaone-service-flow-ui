@@ -57,13 +57,9 @@
               <mat-icon>rate_review</mat-icon>
               Review
             </button>
-            <button mat-stroked-button type="button" (click)="openWorkflow(result.referenceNumber)">
-              <mat-icon>account_tree</mat-icon>
-              Workflow
-            </button>
             <button mat-stroked-button type="button" (click)="openStatus(result.referenceNumber)">
               <mat-icon>bolt</mat-icon>
-              Engine status
+              Process instance status
             </button>
           </div>
         </div>
@@ -138,22 +134,18 @@
                   color="primary"
                   (click)="review(app.referenceNumber)"
                   [attr.aria-label]="'Review ' + app.referenceNumber"
+                  [matTooltip]="'Review application ' + app.referenceNumber"
+                  matTooltipPosition="below"
                 >
                   <mat-icon>rate_review</mat-icon>
                 </button>
                 <button
                   mat-icon-button
                   type="button"
-                  (click)="openWorkflow(app.referenceNumber)"
-                  [attr.aria-label]="'Workflow for ' + app.referenceNumber"
-                >
-                  <mat-icon>account_tree</mat-icon>
-                </button>
-                <button
-                  mat-icon-button
-                  type="button"
                   (click)="openStatus(app.referenceNumber)"
-                  [attr.aria-label]="'Status for ' + app.referenceNumber"
+                  [attr.aria-label]="'View process instance status for ' + app.referenceNumber"
+                  [matTooltip]="'View Process Instance Status/State for ' + app.referenceNumber"
+                  matTooltipPosition="below"
                 >
                   <mat-icon>bolt</mat-icon>
                 </button>

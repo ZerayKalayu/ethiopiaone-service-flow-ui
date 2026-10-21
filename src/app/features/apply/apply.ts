@@ -209,6 +209,10 @@ export class ApplyPage implements OnInit {
     );
   }
 
+  onRenderError(error: string): void {
+    this.snackBar.open(`Form rendering error: ${error}`, 'Close', { duration: 8000 });
+  }
+
   fieldValue(field: FormField): unknown {
     return this.values[field.key];
   }

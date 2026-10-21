@@ -191,6 +191,14 @@ export class CustomWorkflowService {
     return this.http.get<CustomWfDmnDetail>(`${this.dmnUrl}/${id}`);
   }
 
+  /**
+   * All deployed DMN definitions (active and inactive) as stored in the
+   * custom DMN registry.
+   */
+  listDmns(): Observable<CustomWfDmnDetail[]> {
+    return this.http.get<CustomWfDmnDetail[]>(this.dmnUrl);
+  }
+
   saveDraft(id: number, request: SaveDraftRequest): Observable<CustomWfDefinitionDetail> {
     return this.http.put<CustomWfDefinitionDetail>(`${this.baseUrl}/definitions/${id}`, request);
   }

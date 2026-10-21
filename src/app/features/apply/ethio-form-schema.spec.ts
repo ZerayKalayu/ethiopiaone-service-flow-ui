@@ -78,9 +78,9 @@ describe('toFormSchema', () => {
     expect(componentsOf(schema).map((c) => c['type'])).toEqual([
       'textfield',
       'number',
-      'datepicker',
+      'datetime',
       'checkbox',
-      'dropdown',
+      'select',
     ]);
   });
 

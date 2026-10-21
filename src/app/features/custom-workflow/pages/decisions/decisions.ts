@@ -1,63 +1,58 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { WorkflowTabsComponent } from '../../components/workflow-tabs/workflow-tabs';
-
-import { DmnService } from '../../../../shared/dmn.service';
+import { CustomWorkflowService, CustomWfDmnDetail } from '../../../../core/services/custom-workflow.service';
 
 /**
- * Decisions tab displaying passport service fee and eligibility decision tables.
- * DMN decision tables are evaluated using the DmnService FEEL evaluator.
- * Decision table definitions are provided from the integration service resources.
+ * Decisions tab displaying deployed DMN decision tables from the backend.
  */
 @Component({
   selector: 'app-custom-decisions',
-  imports: [MatCardModule, MatIconModule, WorkflowTabsComponent],
+  imports: [MatCardModule, MatIconModule, MatChipsModule, WorkflowTabsComponent, DatePipe],
   template: `
     <div class="page">
       <app-workflow-tabs></app-workflow-tabs>
 
       <mat-card appearance="outlined">
         <mat-card-header>
-          <mat-card-title>Passport Decisions</mat-card-title>
+          <mat-card-title>Published DMN Decisions</mat-card-title>
+          <mat-card-subtitle>All deployed decision tables from the DMN registry</mat-card-subtitle>
         </mat-card-header>
 
         <mat-card-content>
-          <div class="decisions-grid">
-            <!-- Passport Service Fee Decision Table -->
-            <mat-card class="dmn-card">
-              <mat-card-header>
-                <mat-card-title>Passport Service Fee</mat-card-title>
-                <mat-card-subtitle>Determine service fee based on type, reason, and processing option</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="dmn-preview">
-                  <p>Application Type: {{ feeApplicationType }}</p>
-                  <p>Reason: {{ feeReason }}</p>
-                  <p>Processing Option: {{ feeProcessingOption }}</p>
-                  <p>Service Fee: {{ feeAmount }} ETB</p>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Passport Eligibility Decision Table -->
-            <mat-card class="dmn-card">
-              <mat-card-header>
-                <mat-card-title>Passport Eligibility</mat-card-title>
-                <mat-card-subtitle>Determine eligibility based on category, service, documents, and parent presence</mat-card-subtitle>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="dmn-preview">
-                  <p>Applicant Category: {{ applicantCategory }}</p>
-                  <p>Passport Service: {{ passportService }}</p>
-                  <p>Documents Valid: {{ documentsValid }}</p>
-                  <p>Parent Present: {{ parentPresent }}</p>
-                  <p>Eligible: {{ eligible }}</p>
-                  <p>Eligibility Reason: {{ eligibilityReason }}</p>
-                </div>
-              </mat-card-content>
-            </mat-card>
-          </div>
+          @if (dmns().length === 0) {
+            <div class="empty-state">No published DMN definitions found.</div>
+          } @else {
+            <div class="decisions-grid">
+              @for (dmn of dmns(); track dmn.id) {
+                <mat-card class="dmn-card">
+                  <mat-card-header>
+                    <mat-card-title>{{ dmn.name }}</mat-card-title>
+                    <mat-card-subtitle>{{ dmn.dmnKey }} · v{{ dmn.version }}</mat-card-subtitle>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <div class="dmn-preview">
+                      <p><strong>Namespace:</strong> {{ dmn.namespace }}</p>
+                      <p><strong>Status:</strong> {{ dmn.active ? 'Active' : 'Inactive' }}</p>
+                      <p><strong>Deployed:</strong> {{ dmn.deployedAt | date: 'medium' }}</p>
+                      <div class="decision-ids">
+                        <strong>Decision IDs:</strong>
+                        <mat-chip-set>
+                          @for (id of dmn.decisionIds; track id) {
+                            <mat-chip>{{ id }}</mat-chip>
+                          }
+                        </mat-chip-set>
+                      </div>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
+              }
+            </div>
+          }
         </mat-card-content>
       </mat-card>
     </div>
@@ -69,7 +64,7 @@ import { DmnService } from '../../../../shared/dmn.service';
       }
       .decisions-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
         gap: 24px;
       }
       .dmn-card {
@@ -81,36 +76,18 @@ import { DmnService } from '../../../../shared/dmn.service';
       .dmn-preview p {
         margin: 4px 0;
       }
+      .decision-ids {
+        margin-top: 8px;
+      }
+      .empty-state {
+        color: #55606e;
+        padding: 16px;
+      }
     `,
   ],
 })
 
 export class CustomDecisionsPage {
-  // Passport Service Fee DMN inputs and output
-  feeApplicationType = 'NEW PASSPORT';
-  feeReason = 'NORMAL';
-  feeProcessingOption = 'NORMAL';
-  feeAmount = 5000;
-
-  // Passport Eligibility DMN inputs and output
-  applicantCategory = 'ADULT';
-  passportService = 'NEW_PASSPORT';
-  documentsValid = true;
-  parentPresent = true;
-  eligible = true;
-  eligibilityReason = 'Eligible adult applicant with valid required documents.';
-
-  constructor(private dmnService: DmnService) {
-    // Initialize DMN definitions from integration service resources
-    this.dmnService.initializeDefinitions();
-
-    // Evaluate service fee with default inputs based on DMN rules
-    // From Passport_Service_Fee.dmn: NEW PASSPORT + NORMAL + NORMAL = 5000 ETB
-    this.feeAmount = 5000;
-
-    // Evaluate eligibility with default inputs based on DMN rules
-    // From passport-eligibility-fee.dmn: ADULT + NEW_PASSPORT + docsValid=true + parentPresent=true = Eligible
-    this.eligible = true;
-    this.eligibilityReason = 'Eligible adult applicant with valid required documents.';
-  }
+  private readonly svc = inject(CustomWorkflowService);
+  protected readonly dmns = toSignal(this.svc.listDmns(), { initialValue: [] as CustomWfDmnDetail[] });
 }

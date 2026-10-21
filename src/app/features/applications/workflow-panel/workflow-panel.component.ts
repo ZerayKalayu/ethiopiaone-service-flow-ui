@@ -20,7 +20,6 @@ import { DocumentService, UploadedDocument } from '../../../core/services/docume
 import { StatusBadge } from '../../../shared/components/status-badge/status-badge';
 import { StatusLabelPipe } from '../../../shared/pipes/status-label.pipe';
 import { TransitionDialog } from './transition-dialog';
-import { BpmnViewerComponent } from './bpmn-viewer.component';
 import { DocumentViewerDialog, DocumentViewerData } from './document-viewer-dialog';
 
 @Component({
@@ -37,7 +36,6 @@ import { DocumentViewerDialog, DocumentViewerData } from './document-viewer-dial
     MatListModule,
     StatusBadge,
     StatusLabelPipe,
-    BpmnViewerComponent,
   ],
   templateUrl: './workflow-panel.component.html',
   styleUrls: ['./workflow-panel.component.scss'],

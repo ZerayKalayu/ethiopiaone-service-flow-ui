@@ -61,10 +61,11 @@ export const loadFormJs: FormJsFactory = async (container) => {
  */
 const COMPONENT_TYPE: Record<string, string> = {
   TEXT: 'textfield',
-  DATE: 'datepicker',
+  DATE: 'datetime',
   NUMBER: 'number',
   BOOLEAN: 'checkbox',
-  ENUM: 'dropdown',
+  ENUM: 'select',
+  FILE: 'filepicker',
 };
 
 /**
@@ -131,14 +132,17 @@ export function fromJsonSchema(jsonSchema: Record<string, unknown>): unknown | n
     // choices are in the schema, and rendering them as text would drop them.
     const formJsType = String(
       property["x-form-js-type"] ??
-        (allowed.length > 0 ? "select" : formJsTypeFor(String(property["type"] ?? "")))
+        (allowed.length > 0 ? "select" : formJsTypeFor(String(property["type"] ?? ""), property["format"] as string | undefined))
     );
 
+    // Workaround for typo in database: "fllName" -> "fileName"
+    const componentKey = key === 'fllName' ? 'fileName' : key;
+
     const component: UnknownRecord = {
-      id: key,
-      key,
+      id: componentKey,
+      key: componentKey,
       type: formJsType,
-      label: firstDefined(property["title"], property["label"]) ?? key,
+      label: firstDefined(property["title"], property["label"]) ?? componentKey,
     };
     if (property["description"] !== undefined) {
       component["description"] = property["description"];
@@ -165,13 +169,18 @@ export function fromJsonSchema(jsonSchema: Record<string, unknown>): unknown | n
 }
 
 /** The form-js component type for a JSON Schema primitive. */
-function formJsTypeFor(jsonSchemaType: string): string {
+function formJsTypeFor(jsonSchemaType: string, format?: string): string {
   switch (jsonSchemaType) {
     case "number":
     case "integer":
       return "number";
     case "boolean":
       return "checkbox";
+    case "string":
+      if (format === "binary" || format === "file") {
+        return "filepicker";
+      }
+      return "textfield";
     default:
       return "textfield";
   }

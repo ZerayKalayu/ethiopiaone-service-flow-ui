@@ -56,7 +56,6 @@ export class App {
     { label: 'Tasklist', route: '/tasklist', icon: 'fact_check', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     { label: 'Applications', route: '/applications', icon: 'description', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
     { label: 'Service Catalog', route: '/service-catalog', icon: 'storefront', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
-    { label: 'Processes', route: '/processes', icon: 'account_tree', roles: ['SUPER_ADMIN'] },
     { label: 'Operate', route: '/custom-workflow', icon: 'bolt', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     { label: 'Reset Password', route: '/admin/reset-password', icon: 'lock_reset', roles: ['SUPER_ADMIN'] },
   ];
