@@ -55,3 +55,8 @@ serve*.log
 .e2e-serve.log
 zz-*.cjs
 zz-*.mjs
+
+.kilo/
+buildout.txt
+docker-build*.log
+test.log
