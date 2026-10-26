@@ -11,31 +11,9 @@
 />
 
 <div class="apply">
-  <!-- Result -->
-  <mat-card *ngIf="result() as res" class="apply__result">
-    <mat-card-content>
-      <mat-icon class="apply__result-icon" color="primary">check_circle</mat-icon>
-      <h2>Application Submitted</h2>
-      <p class="apply__result-ref">
-        Reference number: <strong>{{ res.applicationNumber }}</strong>
-      </p>
-      <p class="apply__result-status">
-        Status: <strong>{{ res.applicationStatus }}</strong>
-      </p>
-      <p class="apply__result-msg">{{ res.message }}</p>
-      <a
-        mat-raised-button
-        color="primary"
-        [routerLink]="['/applications', res.applicationNumber, 'status']"
-      >
-        Track application
-      </a>
-      <button mat-stroked-button (click)="result.set(null); onServiceChange()">Apply for another</button>
-    </mat-card-content>
-  </mat-card>
-
-  <!-- Service picker -->
-  <mat-card>
+  <ng-container *ngIf="!result()">
+    <!-- Service picker -->
+    <mat-card>
     <mat-card-header>
       <mat-icon mat-card-avatar>storefront</mat-icon>
       <mat-card-title>1 · Choose a service</mat-card-title>
@@ -97,6 +75,41 @@
         (validationFailed)="onFormInvalid($event)"
         (renderError)="onRenderError($event)"
       />
+
+      <!-- File upload fields (not supported by form-js viewer) -->
+      <div class="apply__file-uploads" *ngIf="getFilePickerFields().length > 0">
+        <mat-divider></mat-divider>
+        <h3>Attachments</h3>
+        <div class="apply__file-list">
+          @for (field of getFilePickerFields(); track field.key) {
+            <div class="apply__file-item">
+              <mat-form-field appearance="outline" class="apply__file-field">
+                <mat-label>{{ field.label }}</mat-label>
+                <input
+                  type="file"
+                  matInput
+                  accept="*/*"
+                  (change)="onFileSelected(field, $event)"
+                  [disabled]="getFileUploadStatus(field.key)?.uploading"
+                />
+                @if (getFileUploadStatus(field.key)?.uploading) {
+                  <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+                }
+                @if (getFileUploadStatus(field.key)?.uploadedRef) {
+                  <mat-icon matSuffix color="primary" (click)="removeFile(field.key)" matTooltip="Remove file">close</mat-icon>
+                }
+              </mat-form-field>
+              @if (getFileUploadStatus(field.key)?.uploadedRef) {
+                <div class="apply__file-uploaded">
+                  <mat-icon>insert_drive_file</mat-icon>
+                  <span>{{ getFileUploadStatus(field.key)?.file?.name }}</span>
+                  <mat-icon (click)="removeFile(field.key)" matTooltip="Remove" class="remove-btn">close</mat-icon>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
     </mat-card-content>
   </mat-card>
 
@@ -179,7 +192,7 @@
       mat-raised-button
       color="primary"
       size="large"
-      [disabled]="!canSubmit"
+      [disabled]="submitting() || !canSubmit"
       (click)="submit()"
     >
       <mat-icon>send</mat-icon>
@@ -190,4 +203,5 @@
       mode="indeterminate"
     ></mat-progress-bar>
   </div>
+	</ng-container>
 </div>

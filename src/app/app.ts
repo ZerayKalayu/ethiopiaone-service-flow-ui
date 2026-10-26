@@ -57,6 +57,7 @@ export class App {
     { label: 'Applications', route: '/applications', icon: 'description', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
     { label: 'Service Catalog', route: '/service-catalog', icon: 'storefront', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     { label: 'Operate', route: '/custom-workflow', icon: 'bolt', roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
+    { label: 'Users', route: '/admin/users', icon: 'people', roles: ['SUPER_ADMIN'] },
     { label: 'Reset Password', route: '/admin/reset-password', icon: 'lock_reset', roles: ['SUPER_ADMIN'] },
   ];
 

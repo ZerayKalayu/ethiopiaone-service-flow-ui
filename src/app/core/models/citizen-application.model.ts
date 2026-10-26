@@ -121,3 +121,17 @@ export interface ApplicationSubmittedResponse {
   submittedAt: string;
   message: string;
 }
+
+export interface PresignedUploadRequest {
+  applicationId: string;
+  fileName: string;
+  contentType: string;
+}
+
+export interface PresignedUploadResponse {
+  uploadUrl: string;
+  objectName: string;
+  bucket: string;
+  endpoint: string;
+  downloadUrl: string;
+}

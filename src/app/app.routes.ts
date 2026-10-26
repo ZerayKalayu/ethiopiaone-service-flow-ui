@@ -43,6 +43,15 @@ export const routes: Routes = [
       import('./features/apply/apply').then((m) => m.ApplyPage),
   },
   {
+    path: 'apply/submitted',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
+    loadComponent: () =>
+      import('./features/apply/application-status').then(
+        (m) => m.ApplicationStatusPage,
+      ),
+  },
+  {
     path: 'applications',
     canActivate: [authGuard, roleGuard],
     data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER', 'CITIZEN'] },
@@ -91,6 +100,13 @@ export const routes: Routes = [
     data: { roles: ['SUPER_ADMIN', 'AGENCY_OFFICER'] },
     loadChildren: () =>
       import('./features/tasklist/tasklist.routes').then((m) => m.TASKLIST_ROUTES),
+  },
+  {
+    path: 'admin/users',
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['SUPER_ADMIN'] },
+    loadComponent: () =>
+      import('./features/admin/users/users-page').then((m) => m.UsersPage),
   },
   {
     path: 'admin/reset-password',

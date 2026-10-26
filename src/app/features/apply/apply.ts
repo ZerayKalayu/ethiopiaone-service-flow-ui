@@ -1,5 +1,5 @@
 import { Component, inject, signal, OnInit, ElementRef } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDividerModule } from '@angular/material/divider';
 import { EthioFormComponent } from './ethio-form.component';
 
 import { PageHeader } from '../../shared/components/page-header/page-header';
@@ -23,7 +24,8 @@ import {
   ServiceFormSchema,
   FormField,
 } from '../../core/models/service-catalog.model';
-import { ApplicationSubmittedResponse } from '../../core/models/citizen-application.model';
+import { ApplicationSubmittedResponse, PresignedUploadRequest, PresignedUploadResponse } from '../../core/models/citizen-application.model';
+import { firstValueFrom } from 'rxjs';
 
 /**
  * Required fields of a raw JSON Schema document, shaped like the flattened
@@ -66,6 +68,7 @@ function rawRequiredFields(raw: Record<string, unknown>): FormField[] {
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
+    MatDividerModule,
     PageHeader,
     EthioFormComponent,
   ],
@@ -76,6 +79,7 @@ export class ApplyPage implements OnInit {
   private readonly catalog = inject(ServiceCatalogService);
   private readonly citizen = inject(CitizenApplicationService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
 
   protected readonly categories = signal<PublicServiceCategory[]>([]);
   protected readonly services = signal<PublicServiceDefinition[]>([]);
@@ -93,21 +97,49 @@ export class ApplyPage implements OnInit {
   protected parsedJson: Record<string, unknown> = {};
   protected formId = signal<string>(''); // forms-js form identifier
 
-  protected applicant = {
-    fullName: '',
-    fatherName: '',
-    grandfatherName: '',
-    dateOfBirth: '1990-01-01',
-    gender: '',
-    nationality: 'Ethiopian',
-    phoneNumber: '',
-    email: '',
-    region: '',
-    zone: '',
-    woreda: '',
-    kebele: '',
-    houseNumber: '',
-  };
+  // File upload state
+  protected readonly fileUploads = signal<Record<string, { file: File; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } }>>({});
+  protected readonly uploadingFiles = signal(false);
+  private applicationId = crypto.randomUUID();
+
+  protected applicant = this.emptyApplicant();
+
+  private emptyApplicant() {
+    return {
+      fullName: '',
+      fatherName: '',
+      grandfatherName: '',
+      dateOfBirth: '1990-01-01',
+      gender: '',
+      nationality: 'Ethiopian',
+      phoneNumber: '',
+      email: '',
+      region: '',
+      zone: '',
+      woreda: '',
+      kebele: '',
+      houseNumber: '',
+    };
+  }
+
+  protected startNew(): void {
+    this.result.set(null);
+    this.selectedServiceId = '';
+    this.selectedTypeCode = '';
+    this.serviceTypes.set([]);
+    this.schema.set(null);
+    this.values = {};
+    this.rawJson = '{}';
+    this.jsonInvalid = false;
+    this.parsedJson = {};
+    this.formId.set('');
+    this.fileUploads.set({});
+    this.uploadingFiles.set(false);
+    this.applicant = this.emptyApplicant();
+    this.applicationId = crypto.randomUUID();
+    this.submitLock = false;
+    this.submitting.set(false);
+  }
 
   ngOnInit(): void {
     this.loading.set(true);
@@ -146,6 +178,7 @@ export class ApplyPage implements OnInit {
     this.schema.set(null);
     this.values = {};
     this.result.set(null);
+    this.applicationId = crypto.randomUUID();
     const svc = this.selectedService();
     if (!svc) return;
     this.catalog.listServiceTypes(svc.id).subscribe({
@@ -165,6 +198,7 @@ export class ApplyPage implements OnInit {
   onTypeChange(): void {
     this.result.set(null);
     this.values = {};
+    this.applicationId = crypto.randomUUID();
     this.loadSchema();
   }
 
@@ -178,6 +212,7 @@ export class ApplyPage implements OnInit {
         this.values = {};
         this.rawJson = '{}';
         this.jsonInvalid = false;
+        this.applicationId = crypto.randomUUID();
       },
       error: () => this.snackBar.open('Failed to load the application form.', 'Close', { duration: 4000 }),
     });
@@ -185,9 +220,17 @@ export class ApplyPage implements OnInit {
 
   /** form-js owns the inputs, so values arrive from the component rather than ngModel.
    * Writes only real changes back; echoing the same values creates a new object,
-   * which re-imports the schema (`[data]` change) and re-fires `changed` forever. */
+   * which re-imports the schema (`[data]` change) and re-fires `changed` forever.
+   * Preserves file upload values which are managed separately. */
   onFormChanged(values: Record<string, unknown>): void {
-    const merged = { ...this.values, ...values };
+    const fileKeys = Object.keys(this.fileUploads());
+    const preservedFiles: Record<string, unknown> = {};
+    for (const key of fileKeys) {
+      if (this.values[key] != null) {
+        preservedFiles[key] = this.values[key];
+      }
+    }
+    const merged = { ...this.values, ...values, ...preservedFiles };
     if (sameValues(merged, this.values)) {
       return;
     }
@@ -195,7 +238,14 @@ export class ApplyPage implements OnInit {
   }
 
   onFormSubmitted(values: Record<string, unknown>): void {
-    this.values = { ...values };
+    const fileKeys = Object.keys(this.fileUploads());
+    const preservedFiles: Record<string, unknown> = {};
+    for (const key of fileKeys) {
+      if (this.values[key] != null) {
+        preservedFiles[key] = this.values[key];
+      }
+    }
+    this.values = { ...values, ...preservedFiles };
   }
 
   onFormInvalid(errors: Record<string, string[]>): void {
@@ -211,6 +261,109 @@ export class ApplyPage implements OnInit {
 
   onRenderError(error: string): void {
     this.snackBar.open(`Form rendering error: ${error}`, 'Close', { duration: 8000 });
+  }
+
+  // File upload handling
+  protected getFilePickerFields(): FormField[] {
+    const schema = this.schema();
+    if (!schema?.fields) return [];
+    return schema.fields.filter(f => f.type === 'FILE' as any);
+  }
+
+  protected onFileSelected(field: FormField, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const uploads = { ...this.fileUploads() };
+    uploads[field.key] = { file, uploading: false, progress: 0 };
+    this.fileUploads.set(uploads);
+
+    this.uploadFile(field.key, file);
+  }
+
+  private async uploadFile(fieldKey: string, file: File): Promise<void> {
+    const uploads = { ...this.fileUploads() };
+    uploads[fieldKey] = { ...uploads[fieldKey]!, uploading: true, progress: 0 };
+    this.fileUploads.set(uploads);
+    this.uploadingFiles.set(true);
+
+    try {
+      // Get presigned URL
+      const applicationId = this.applicationId;
+      // Compute once: the presign signature and the PUT header must agree.
+      const contentType = file.type || 'application/octet-stream';
+      // One id per upload, shared by fileUploads, uploadedDocuments[] and serviceFormData.
+      const fileId = crypto.randomUUID();
+      const req: PresignedUploadRequest = {
+        applicationId,
+        fileName: file.name,
+        contentType,
+      };
+
+      const response = await firstValueFrom(this.citizen.getPresignedUploadUrl(req));
+      if (!response) throw new Error('Failed to get presigned URL');
+
+      // Upload directly to MinIO
+      const uploadResponse = await fetch(response.uploadUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': contentType,
+        },
+      });
+
+      if (!uploadResponse.ok) {
+        throw new Error(`Upload failed: ${uploadResponse.statusText}`);
+      }
+
+      // Store the uploaded reference
+      const uploadedRef = {
+        id: fileId,
+        bucket: response.bucket,
+        bucketName: response.bucket,
+        objectName: response.objectName,
+        downloadUrl: response.downloadUrl,
+        contentType,
+      };
+
+      const uploads = { ...this.fileUploads() };
+      uploads[fieldKey] = { ...uploads[fieldKey]!, uploading: false, progress: 100, uploadedRef };
+      this.fileUploads.set(uploads);
+
+      // Store the reference in form values for submission
+      this.values[fieldKey] = {
+        id: fileId,
+        originalFileName: file.name,
+        contentType,
+        size: file.size,
+        storageUrl: response.downloadUrl,
+        bucketName: response.bucket,
+        objectName: response.objectName,
+      };
+
+      this.snackBar.open(`File "${file.name}" uploaded successfully`, 'Close', { duration: 3000 });
+    } catch (error) {
+      console.error('File upload failed:', error);
+      this.snackBar.open(`Failed to upload "${file.name}": ${error instanceof Error ? error.message : 'Unknown error'}`, 'Close', { duration: 5000 });
+
+      const uploads = { ...this.fileUploads() };
+      uploads[fieldKey] = { ...uploads[fieldKey]!, uploading: false, progress: 0 };
+      this.fileUploads.set(uploads);
+    } finally {
+      this.uploadingFiles.set(Object.values(this.fileUploads()).some(u => u.uploading));
+    }
+  }
+
+  protected getFileUploadStatus(fieldKey: string): { file: File; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } } | null {
+    return this.fileUploads()[fieldKey] || null;
+  }
+
+  protected removeFile(fieldKey: string): void {
+    const uploads = { ...this.fileUploads() };
+    delete uploads[fieldKey];
+    this.fileUploads.set(uploads);
+    delete this.values[fieldKey];
   }
 
   fieldValue(field: FormField): unknown {
@@ -263,14 +416,30 @@ export class ApplyPage implements OnInit {
     // `fields` cannot (that view is TEXT-only), so required checking would
     // silently pass for every package-bound service without this branch.
     if (schema.formSchema) {
-      return missing(rawRequiredFields(schema.formSchema));
+      // Mirror the `fllName` -> `fileName` key rewrite performed in
+      // ethio-form.component (fromJsonSchema) so required-state tracking uses
+      // the same keys the form actually emits.
+      const raw = schema.formSchema as Record<string, unknown>;
+      const required = Array.isArray(raw['required']) ? (raw['required'] as string[]) : [];
+      const properties = (raw['properties'] ?? {}) as Record<string, Record<string, unknown>>;
+      return required.map((key) => {
+        const k = key === 'fllName' ? 'fileName' : key;
+        return {
+          key: k,
+          label: String(properties[key]?.['title'] ?? properties[key]?.['label'] ?? key),
+          type: 'TEXT' as const,
+          required: true,
+          allowedValues: [],
+        };
+      }).filter((f) => this.values[f.key] === undefined || this.values[f.key] === null || this.values[f.key] === '');
     }
     return missing(schema.fields);
   }
 
   get canSubmit(): boolean {
     if (!this.selectedService() || this.submitting()) return false;
-    if (this.activeSchema()) return this.missingRequired.length === 0;
+    if (this.uploadingFiles()) return false;
+    if (this.result()) return false;
     return true;
   }
 
@@ -278,11 +447,28 @@ export class ApplyPage implements OnInit {
     return this.missingRequired.map((f) => f.label).join(', ');
   }
 
+  private submitLock = false;
+
   submit(): void {
     const svc = this.selectedService();
     if (!svc) return;
+    if (this.activeSchema() && this.missingRequired.length > 0) {
+      this.snackBar.open(
+        `Please complete required fields: ${this.missingLabels()}`,
+        'Close',
+        { duration: 6000 },
+      );
+      return;
+    }
+    if (this.result()) return; // Already submitted
+    if (this.submitLock || this.submitting()) return; // Prevent double-submit
+    this.submitLock = true;
+    this.submitting.set(true);
+
     if (!this.applicant.phoneNumber.trim() || !this.applicant.email.trim()) {
       this.snackBar.open('Phone number and email are required.', 'Close', { duration: 4000 });
+      this.submitting.set(false);
+      this.submitLock = false;
       return;
     }
 
@@ -295,29 +481,83 @@ export class ApplyPage implements OnInit {
       } catch {
         this.jsonInvalid = true;
         this.snackBar.open('Form data is not valid JSON.', 'Close', { duration: 4000 });
+        this.submitting.set(false);
+        this.submitLock = false;
         return;
       }
     }
 
+    // Wait for any pending file uploads to complete
+    const pendingUploads = Object.values(this.fileUploads()).filter(u => u.uploading);
+    if (pendingUploads.length > 0) {
+      this.snackBar.open(`Waiting for ${pendingUploads.length} file(s) to finish uploading...`, 'Close', { duration: 3000 });
+      this.waitForUploads().then(() => {
+        if (this.result()) {
+          this.submitting.set(false);
+          this.submitLock = false;
+          return;
+        }
+        this.doSubmit(svc);
+      });
+      return;
+    }
+
+    this.doSubmit(svc);
+  }
+
+  private async waitForUploads(): Promise<void> {
+    while (Object.values(this.fileUploads()).some(u => u.uploading)) {
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+
+  private doSubmit(svc: PublicServiceDefinition): void {
+    if (this.result()) {
+      this.submitting.set(false);
+      this.submitLock = false;
+      return;
+    }
+    const uploadedDocuments = Object.values(this.fileUploads())
+      .filter(u => u.uploadedRef)
+      .map(u => ({
+        id: u.uploadedRef!.id,
+        originalFileName: u.file.name,
+        contentType: u.uploadedRef!.contentType,
+        size: u.file.size,
+        storageUrl: u.uploadedRef!.downloadUrl,
+        bucketName: u.uploadedRef!.bucketName,
+        objectName: u.uploadedRef!.objectName,
+      }));
+
+
     const payload = {
       serviceId: svc.id,
-      applicationId: crypto.randomUUID(),
+      applicationId: this.applicationId,
       serviceName: svc.name,
       serviceCategory: this.categoryName() || svc.name,
       serviceType: this.selectedType()?.typeCode ?? null,
       applicantInfo: { ...this.applicant },
       serviceFormData: this.activeSchema() ? this.values : this.parsedJson,
-      uploadedDocuments: [],
+      uploadedDocuments,
     };
 
     this.submitting.set(true);
     this.citizen.submitApplication(payload).subscribe({
       next: (res) => {
         this.submitting.set(false);
-        this.result.set(res);
+        this.submitLock = true;
+        this.router.navigate(['/apply/submitted'], {
+          queryParams: {
+            applicationNumber: res.applicationNumber,
+            applicationStatus: res.applicationStatus,
+            serviceName: res.serviceName,
+            message: res.message,
+          },
+        });
       },
       error: (err) => {
         this.submitting.set(false);
+        this.submitLock = false;
         const violations: string[] | undefined = err?.error?.violations;
         const message =
           (violations && violations.length ? violations.join(' · ') : null) ??

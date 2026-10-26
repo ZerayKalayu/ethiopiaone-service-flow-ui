@@ -1,0 +1,35 @@
+.status {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.status__header {
+  margin-bottom: 8px;
+}
+
+.status__card {
+  max-width: 560px;
+  width: 100%;
+  text-align: center;
+}
+
+.status__icon {
+  font-size: 64px;
+  width: 64px;
+  height: 64px;
+}
+
+.status__ref,
+.status__status,
+.status__service {
+  margin: 0.5rem 0;
+}
+
+.status__actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}

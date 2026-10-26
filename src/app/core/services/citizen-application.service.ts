@@ -8,6 +8,8 @@ import {
   ApplicationSubmittedResponse,
   CitizenApplicationStatus,
   PagedResponse,
+  PresignedUploadRequest,
+  PresignedUploadResponse,
   ReviewDecisionRequest,
   SubmitCitizenApplicationRequest,
 } from '../models/citizen-application.model';
@@ -59,5 +61,9 @@ export class CitizenApplicationService {
     return this.http.get(`${this.apiUrl}/${applicationId}/download`, {
       responseType: 'blob',
     });
+  }
+
+  getPresignedUploadUrl(req: PresignedUploadRequest): Observable<PresignedUploadResponse> {
+    return this.http.post<PresignedUploadResponse>(`${this.apiUrl}/upload-url`, req);
   }
 }

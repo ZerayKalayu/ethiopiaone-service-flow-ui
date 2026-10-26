@@ -1,0 +1,39 @@
+<app-page-header
+  class="status__header"
+  title="Citizen Application Status"
+  [subtitle]="serviceName"
+  icon="description"
+/>
+
+<div class="status">
+  <mat-card class="status__card">
+    <mat-card-content>
+      <mat-icon class="status__icon" color="primary">task_alt</mat-icon>
+      <h2>Application Status</h2>
+      <p class="status__ref">
+        Application number: <strong>{{ applicationNumber }}</strong>
+      </p>
+      <p class="status__status" *ngIf="applicationStatus">
+        Status: <strong>{{ applicationStatus }}</strong>
+      </p>
+      <p class="status__service" *ngIf="serviceName">
+        Service: <strong>{{ serviceName }}</strong>
+      </p>
+      <p class="status__msg" *ngIf="message">{{ message }}</p>
+      <div class="status__actions">
+        <a
+          mat-raised-button
+          color="primary"
+          [routerLink]="['/applications', applicationNumber, 'status']"
+        >
+          <mat-icon>track_changes</mat-icon>
+          Track application status
+        </a>
+        <a mat-stroked-button routerLink="/apply">
+          <mat-icon>add</mat-icon>
+          Apply for another service
+        </a>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

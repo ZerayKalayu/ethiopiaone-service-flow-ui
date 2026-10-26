@@ -1,0 +1,140 @@
+<app-page-header
+  title="User Management"
+  subtitle="Create users, assign workflow roles and reset passwords"
+  icon="people"
+></app-page-header>
+
+<div class="users">
+  <div class="users__toolbar">
+    <mat-form-field appearance="outline" class="users__search">
+      <mat-label>Search</mat-label>
+      <input
+        matInput
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        placeholder="name, username, email or role"
+        autocomplete="off"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" (click)="openAddUser()">
+      <mat-icon>person_add</mat-icon>
+      Add user
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="users__error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-button (click)="load()">Retry</button>
+    </div>
+  }
+
+  <mat-card class="users__card">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    }
+
+    <table mat-table [dataSource]="filteredUsers()" class="users__table">
+      <ng-container matColumnDef="displayName">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let user">
+          <span class="users__name">{{ user.displayName || '—' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>Username</th>
+        <td mat-cell *matCellDef="let user">
+          <span class="users__username">{{ user.username }}</span>
+          @if (isCurrentUser(user.username)) {
+            <span class="users__you">you</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let user">{{ user.email || '—' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="roles">
+        <th mat-header-cell *matHeaderCellDef>Workflow roles</th>
+        <td mat-cell *matCellDef="let user">
+          <div class="users__roles">
+            @for (role of user.roles; track role) {
+              <span class="users__role" [class.users__role--admin]="role === 'SUPER_ADMIN'">
+                {{ role }}
+                <button
+                  mat-icon-button
+                  class="users__role-remove"
+                  [disabled]="!canRemoveRole(user, role)"
+                  [matTooltip]="removeRoleTooltip(user, role)"
+                  (click)="removeRole(user, role)"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              </span>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let user">
+          <span class="users__status" [class.users__status--inactive]="!user.active">
+            {{ user.active ? 'Active' : 'Inactive' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let user" class="users__actions">
+          <button
+            mat-icon-button
+            matTooltip="Add a workflow role"
+            (click)="openAddRole(user)"
+          >
+            <mat-icon>add</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            matTooltip="Edit display name and email"
+            (click)="openEdit(user)"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            matTooltip="Reset password"
+            (click)="openResetPassword(user)"
+          >
+            <mat-icon>lock_reset</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+    </table>
+
+    @if (!loading() && !error() && filteredUsers().length === 0) {
+      <div class="users__empty">
+        @if (search().trim()) {
+          <p>No user matches “{{ search().trim() }}”.</p>
+        } @else {
+          <p>No users yet.</p>
+        }
+      </div>
+    }
+  </mat-card>
+
+  <p class="users__note">
+    A role change takes effect the next time the user signs in — the roles
+    carried by their current session are not refreshed.
+  </p>
+</div>
