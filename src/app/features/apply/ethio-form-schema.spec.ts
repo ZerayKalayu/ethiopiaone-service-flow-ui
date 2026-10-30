@@ -160,6 +160,46 @@ describe('toFormSchema', () => {
 
     expect(toFormSchema(raw)).toBe(raw);
   });
+
+  it('passes a form-js schema with groups, conditionals and filepicker through untouched', () => {
+    const raw = {
+      type: 'default',
+      keyed: true,
+      components: [
+        {
+          type: 'group',
+          label: 'Personal details',
+          components: [
+            { key: 'fullName', type: 'textfield', label: 'Full name', validate: { required: true } },
+            { key: 'dob', type: 'datetime', label: 'Date of birth' },
+          ],
+        },
+        {
+          key: 'hasId',
+          type: 'checkbox',
+          label: 'I have ID',
+        },
+        {
+          key: 'idNumber',
+          type: 'textfield',
+          label: 'ID Number',
+          conditional: { hide: '==', left: 'hasId', right: false },
+        },
+        {
+          key: 'attachment',
+          type: 'filepicker',
+          label: 'Attachment',
+          validate: { required: true },
+        },
+      ],
+    };
+
+    const result = toFormSchema(raw) as any;
+    expect(result).toBe(raw);
+    expect(result.components[0].type).toBe('group');
+    expect(result.components[3].type).toBe('filepicker');
+    expect(result.components[2].conditional).toEqual({ hide: '==', left: 'hasId', right: false });
+  });
 });
 
 /**

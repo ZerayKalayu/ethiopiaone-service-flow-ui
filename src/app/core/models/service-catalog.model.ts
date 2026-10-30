@@ -169,4 +169,8 @@ export interface ServiceFormSchema {
   formSchema?: Record<string, unknown> | null;
   /** The stable key of that published form; null on the YAML fallback. */
   formKey?: string | null;
+  /** Version of the resolved published form (for in-flight display). */
+  formVersion?: number | null;
+  /** Status of the resolved published form (PUBLISHED). */
+  formStatus?: string | null;
 }

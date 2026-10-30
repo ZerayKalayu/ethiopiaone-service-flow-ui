@@ -100,6 +100,41 @@
 .apply__file-field {
   width: 100%;
   max-width: 500px;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  position: relative !important;
+}
+
+.apply__file-label {
+  display: block !important;
+  font-size: 14px;
+  color: #1f2937;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  transform: none !important;
+  float: none !important;
+  pointer-events: none;
+  user-select: none;
+}
+
+.apply__file-box {
+  width: 100%;
+  display: block;
+  border: 1px solid #cfd8dc;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background: #fff;
+}
+
+.apply__file-input {
+  width: 100%;
+  display: block;
+  position: static;
 }
 
 .apply__file-uploaded {

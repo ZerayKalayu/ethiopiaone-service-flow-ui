@@ -1,5 +1,5 @@
-import { Component, inject, signal, OnInit, ElementRef } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, inject, signal, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,6 +17,7 @@ import { EthioFormComponent } from './ethio-form.component';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { ServiceCatalogService } from '../../core/services/service-catalog.service';
 import { CitizenApplicationService } from '../../core/services/citizen-application.service';
+import { CustomWorkflowService } from '../../core/services/custom-workflow.service';
 import {
   PublicServiceCategory,
   PublicServiceDefinition,
@@ -24,8 +25,9 @@ import {
   ServiceFormSchema,
   FormField,
 } from '../../core/models/service-catalog.model';
-import { ApplicationSubmittedResponse, PresignedUploadRequest, PresignedUploadResponse } from '../../core/models/citizen-application.model';
+import { ApplicationSubmittedResponse, PresignedUploadRequest } from '../../core/models/citizen-application.model';
 import { firstValueFrom } from 'rxjs';
+import type { FormJsFileField } from './ethio-form.component';
 
 /**
  * Required fields of a raw JSON Schema document, shaped like the flattened
@@ -78,8 +80,10 @@ function rawRequiredFields(raw: Record<string, unknown>): FormField[] {
 export class ApplyPage implements OnInit {
   private readonly catalog = inject(ServiceCatalogService);
   private readonly citizen = inject(CitizenApplicationService);
+  private readonly customWorkflow = inject(CustomWorkflowService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly categories = signal<PublicServiceCategory[]>([]);
   protected readonly services = signal<PublicServiceDefinition[]>([]);
@@ -88,6 +92,8 @@ export class ApplyPage implements OnInit {
   protected readonly loading = signal(false);
   protected readonly submitting = signal(false);
   protected readonly result = signal<ApplicationSubmittedResponse | null>(null);
+  protected readonly formLoadError = signal<string | null>(null);
+  protected readonly formJsFileFields = signal<FormField[]>([]);
 
   protected selectedServiceId = '';
   protected selectedTypeCode = '';
@@ -96,6 +102,7 @@ export class ApplyPage implements OnInit {
   protected jsonInvalid = false;
   protected parsedJson: Record<string, unknown> = {};
   protected formId = signal<string>(''); // forms-js form identifier
+  private formKeyFromRoute: string | null = null;
 
   // File upload state
   protected readonly fileUploads = signal<Record<string, { file: File; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } }>>({});
@@ -143,6 +150,11 @@ export class ApplyPage implements OnInit {
 
   ngOnInit(): void {
     this.loading.set(true);
+    // Prefer formKey from query params or navigation state (BPMN ethio:formDefinition)
+    const queryKey = this.route.snapshot.queryParamMap.get('formKey') || this.route.snapshot.queryParamMap.get('formkey');
+    const state = this.router.getCurrentNavigation()?.extras?.state as { formKey?: string } | undefined;
+    this.formKeyFromRoute = queryKey || state?.formKey || null;
+
     this.catalog.listCategories().subscribe({
       next: (cats) => this.categories.set(cats),
       error: () => this.snackBar.open('Failed to load the service catalog.', 'Close', { duration: 4000 }),
@@ -150,7 +162,13 @@ export class ApplyPage implements OnInit {
     this.catalog.listServices().subscribe({
       next: (svcs) => this.services.set(svcs),
       error: () => this.snackBar.open('Failed to load available services.', 'Close', { duration: 4000 }),
-      complete: () => this.loading.set(false),
+      complete: () => {
+        this.loading.set(false);
+        // If formKey provided directly, load it immediately
+        if (this.formKeyFromRoute) {
+          this.loadSchemaByKey(this.formKeyFromRoute);
+        }
+      },
     });
   }
 
@@ -205,6 +223,12 @@ export class ApplyPage implements OnInit {
   private loadSchema(): void {
     const svc = this.selectedService();
     if (!svc) return;
+    this.formLoadError.set(null);
+    // If formKey is available (from route/state), prefer loading by key
+    if (this.formKeyFromRoute) {
+      this.loadSchemaByKey(this.formKeyFromRoute);
+      return;
+    }
     this.catalog.getFormSchema(svc.id, this.selectedTypeCode || undefined).subscribe({
       next: (s) => {
         this.schema.set(s);
@@ -212,9 +236,71 @@ export class ApplyPage implements OnInit {
         this.values = {};
         this.rawJson = '{}';
         this.jsonInvalid = false;
+        this.formLoadError.set(null);
         this.applicationId = crypto.randomUUID();
       },
-      error: () => this.snackBar.open('Failed to load the application form.', 'Close', { duration: 4000 }),
+      error: (err) => {
+        const msg = err?.status === 404
+          ? 'No published form for this service type'
+          : 'Failed to load the application form.';
+        this.formLoadError.set(msg);
+        this.snackBar.open(msg, 'Close', { duration: 4000 });
+      },
+    });
+  }
+
+  private loadSchemaByKey(formKey: string): void {
+    this.formLoadError.set(null);
+    this.customWorkflow.getFormByKey(formKey).subscribe({
+      next: (form: any) => {
+        // Map backend form response to ServiceFormSchema shape expected by ethio-form
+        const mapped: ServiceFormSchema = {
+          serviceId: form.serviceId || '',
+          serviceCategory: null,
+          bpmnProcessId: null,
+          type: form.serviceType || null,
+          title: form.title || null,
+          configured: true,
+          fields: form.fieldKeys?.map((k: string) => ({
+            key: k,
+            label: k,
+            type: 'TEXT',
+            required: false,
+            allowedValues: [],
+          })) || [],
+          formSchema: form.schema || null,
+          formKey: form.formKey || formKey,
+        } as ServiceFormSchema;
+        this.schema.set(mapped);
+        this.formId.set(form.formKey || formKey);
+        this.values = {};
+        this.rawJson = '{}';
+        this.jsonInvalid = false;
+        this.formLoadError.set(null);
+        this.applicationId = crypto.randomUUID();
+      },
+      error: (err) => {
+        const msg = err?.status === 404
+          ? `No published form found for formKey: ${formKey}. Publish the form in the Modeler or bind it to the package.`
+          : 'Failed to load the application form by formKey.';
+        this.formLoadError.set(msg);
+        this.snackBar.open(msg, 'Close', { duration: 6000 });
+        // Fallback to service-based lookup if we have a service selected
+        const svc = this.selectedService();
+        if (svc) {
+          this.catalog.getFormSchema(svc.id, this.selectedTypeCode || undefined).subscribe({
+            next: (s) => {
+              this.schema.set(s);
+              this.formId.set(svc.id);
+              this.values = {};
+              this.rawJson = '{}';
+              this.jsonInvalid = false;
+              this.applicationId = crypto.randomUUID();
+            },
+            error: () => { /* keep error state */ },
+          });
+        }
+      },
     });
   }
 
@@ -264,10 +350,58 @@ export class ApplyPage implements OnInit {
   }
 
   // File upload handling
+  protected onFormJsFileFields(fields: FormJsFileField[]): void {
+    const mapped: FormField[] = fields.map((f) => ({
+      key: f.key,
+      label: f.label || f.key,
+      type: 'FILE' as any,
+      required: !!f.required,
+      allowedValues: [],
+    }));
+    this.formJsFileFields.set(mapped);
+  }
+
   protected getFilePickerFields(): FormField[] {
+    const formJsFields = this.formJsFileFields();
+    if (formJsFields.length > 0) {
+      return formJsFields;
+    }
     const schema = this.schema();
     if (!schema?.fields) return [];
-    return schema.fields.filter(f => f.type === 'FILE' as any);
+    const legacy = schema.fields.filter((f: any) => f.type === 'FILE');
+    if (legacy.length > 0) {
+      return legacy;
+    }
+    // Fallback: scan formSchema/components for filepicker
+    const rawSchema: any = (schema as any)?.formSchema || (schema as any)?.schema || schema;
+    if (rawSchema && Array.isArray(rawSchema.components)) {
+      const found: FormField[] = [];
+      const walk = (comps: any[]) => {
+        for (const c of comps) {
+          if (!c || typeof c !== 'object') continue;
+          if (Array.isArray(c.components)) walk(c.components);
+          const t = typeof c.type === 'string' ? c.type.toLowerCase() : '';
+          if (t === 'filepicker' || t === 'file' || t === 'fileupload') {
+            const key = c.key || c.id;
+            if (key && !found.find((x) => x.key === key)) {
+              found.push({
+                key,
+                label: c.label || key,
+                type: 'FILE' as any,
+                required: !!(c.validate?.required),
+                allowedValues: [],
+              });
+            }
+          }
+        }
+      };
+      walk(rawSchema.components);
+      if (found.length > 0) {
+        this.formJsFileFields.set(found);
+        return found;
+      }
+    }
+    return [];
   }
 
   protected onFileSelected(field: FormField, event: Event): void {

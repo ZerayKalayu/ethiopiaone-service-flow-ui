@@ -132,67 +132,78 @@
           </mat-card>
         }
 
-        @if (app.serviceFormData; as data) {
+        @if (formDataEntries(app).length > 0 || app.serviceFormData) {
           <mat-card appearance="outlined">
             <mat-card-header>
-              <mat-card-title>Service Form Data</mat-card-title>
+              <mat-card-title>Application details</mat-card-title>
+              <mat-card-subtitle>Submitted form values</mat-card-subtitle>
             </mat-card-header>
             <mat-card-content>
               <mat-list>
-                @if (data.formType) {
+                @for (entry of formDataEntries(app); track entry.key) {
                   <mat-list-item>
-                    <mat-icon matListItemIcon>category</mat-icon>
-                    <span matListItemTitle>Form type</span>
-                    <span matListItemMeta>{{ data.formType }}</span>
+                    <mat-icon matListItemIcon>description</mat-icon>
+                    <span matListItemTitle>{{ entry.label }}</span>
+                    <span matListItemMeta>{{ entry.value }}</span>
                   </mat-list-item>
                   <mat-divider />
                 }
-                @if (data.travelPurpose) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>flight</mat-icon>
-                    <span matListItemTitle>Travel purpose</span>
-                    <span matListItemMeta>{{ data.travelPurpose }}</span>
-                  </mat-list-item>
-                  <mat-divider />
-                }
-                @if (data.destinationCountry) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>public</mat-icon>
-                    <span matListItemTitle>Destination country</span>
-                    <span matListItemMeta>{{ data.destinationCountry }}</span>
-                  </mat-list-item>
-                  <mat-divider />
-                }
-                @if (data.processingType) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>speed</mat-icon>
-                    <span matListItemTitle>Processing type</span>
-                    <span matListItemMeta>{{ data.processingType }}</span>
-                  </mat-list-item>
-                  <mat-divider />
-                }
-                @if (data.businessName) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>storefront</mat-icon>
-                    <span matListItemTitle>Business name</span>
-                    <span matListItemMeta>{{ data.businessName }}</span>
-                  </mat-list-item>
-                  <mat-divider />
-                }
-                @if (data.businessType) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>category</mat-icon>
-                    <span matListItemTitle>Business type</span>
-                    <span matListItemMeta>{{ data.businessType }}</span>
-                  </mat-list-item>
-                  <mat-divider />
-                }
-                @if (data.capitalAmount) {
-                  <mat-list-item>
-                    <mat-icon matListItemIcon>payments</mat-icon>
-                    <span matListItemTitle>Capital amount</span>
-                    <span matListItemMeta>{{ data.capitalAmount | number }}</span>
-                  </mat-list-item>
+                @if (app.serviceFormData; as data) {
+                  @if (data.formType && !formDataEntries(app).some(e => e.key === 'formType')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>category</mat-icon>
+                      <span matListItemTitle>Form type</span>
+                      <span matListItemMeta>{{ data.formType }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.travelPurpose && !formDataEntries(app).some(e => e.key === 'travelPurpose')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>flight</mat-icon>
+                      <span matListItemTitle>Travel purpose</span>
+                      <span matListItemMeta>{{ data.travelPurpose }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.destinationCountry && !formDataEntries(app).some(e => e.key === 'destinationCountry')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>public</mat-icon>
+                      <span matListItemTitle>Destination country</span>
+                      <span matListItemMeta>{{ data.destinationCountry }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.processingType && !formDataEntries(app).some(e => e.key === 'processingType')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>speed</mat-icon>
+                      <span matListItemTitle>Processing type</span>
+                      <span matListItemMeta>{{ data.processingType }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.businessName && !formDataEntries(app).some(e => e.key === 'businessName')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>storefront</mat-icon>
+                      <span matListItemTitle>Business name</span>
+                      <span matListItemMeta>{{ data.businessName }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.businessType && !formDataEntries(app).some(e => e.key === 'businessType')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>category</mat-icon>
+                      <span matListItemTitle>Business type</span>
+                      <span matListItemMeta>{{ data.businessType }}</span>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                  @if (data.capitalAmount && !formDataEntries(app).some(e => e.key === 'capitalAmount')) {
+                    <mat-list-item>
+                      <mat-icon matListItemIcon>payments</mat-icon>
+                      <span matListItemTitle>Capital amount</span>
+                      <span matListItemMeta>{{ data.capitalAmount | number }}</span>
+                    </mat-list-item>
+                  }
                 }
               </mat-list>
             </mat-card-content>

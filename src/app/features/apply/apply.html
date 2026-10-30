@@ -59,6 +59,17 @@
     </mat-card-content>
   </mat-card>
 
+  <!-- Form load error -->
+  <mat-card *ngIf="formLoadError()">
+    <mat-card-header>
+      <mat-icon mat-card-avatar color="warn">error_outline</mat-icon>
+      <mat-card-title>Form not available</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p>{{ formLoadError() }}</p>
+    </mat-card-content>
+  </mat-card>
+
   <!-- Dynamic form using forms-js -->
   <mat-card *ngIf="activeSchema() as schema">
     <mat-card-header>
@@ -74,6 +85,7 @@
         (valueChanged)="onFormChanged($event)"
         (validationFailed)="onFormInvalid($event)"
         (renderError)="onRenderError($event)"
+        (fileFields)="onFormJsFileFields($event)"
       />
 
       <!-- File upload fields (not supported by form-js viewer) -->
@@ -83,22 +95,25 @@
         <div class="apply__file-list">
           @for (field of getFilePickerFields(); track field.key) {
             <div class="apply__file-item">
-              <mat-form-field appearance="outline" class="apply__file-field">
-                <mat-label>{{ field.label }}</mat-label>
-                <input
-                  type="file"
-                  matInput
-                  accept="*/*"
-                  (change)="onFileSelected(field, $event)"
-                  [disabled]="getFileUploadStatus(field.key)?.uploading"
-                />
+              <div class="apply__file-field">
+                <div class="apply__file-label">{{ field.label }}</div>
+                <div class="apply__file-box">
+                  <input
+                    class="apply__file-input"
+                    type="file"
+                    [attr.name]="field.key"
+                    accept="*/*"
+                    (change)="onFileSelected(field, $event)"
+                    [disabled]="getFileUploadStatus(field.key)?.uploading"
+                  />
+                </div>
                 @if (getFileUploadStatus(field.key)?.uploading) {
                   <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
                 }
                 @if (getFileUploadStatus(field.key)?.uploadedRef) {
-                  <mat-icon matSuffix color="primary" (click)="removeFile(field.key)" matTooltip="Remove file">close</mat-icon>
+                  <mat-icon class="apply__file-remove" color="primary" (click)="removeFile(field.key)" matTooltip="Remove file">close</mat-icon>
                 }
-              </mat-form-field>
+              </div>
               @if (getFileUploadStatus(field.key)?.uploadedRef) {
                 <div class="apply__file-uploaded">
                   <mat-icon>insert_drive_file</mat-icon>
@@ -114,7 +129,7 @@
   </mat-card>
 
   <!-- Free-form JSON fallback for services without a configured schema -->
-  <mat-card *ngIf="selectedService() && !schema()?.configured && !schema()?.type">
+  <mat-card *ngIf="selectedService() && !schema()?.configured && !schema()?.type && !formLoadError()">
     <mat-card-header>
       <mat-icon mat-card-avatar>data_object</mat-icon>
       <mat-card-title>2 · Application details</mat-card-title>

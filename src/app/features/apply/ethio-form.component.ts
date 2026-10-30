@@ -27,6 +27,12 @@ import type { FormField, ServiceFormSchema } from "../../core/models/service-cat
  * The translation is exported so it can be tested without a DOM.
  */
 
+export interface FormJsFileField {
+  key: string;
+  label: string;
+  required?: boolean;
+}
+
 /** The subset of the form-js `Form` instance this component drives. */
 export interface FormJsForm {
   importSchema(schema: unknown, data?: Record<string, unknown>): Promise<unknown>;
@@ -72,36 +78,123 @@ const COMPONENT_TYPE: Record<string, string> = {
  * Turns the backend's flat field list into a form-js schema. Returns null when
  * there is nothing to render, so the caller can show its empty state.
  *
- * Three shapes are accepted, in order: a form-js document (`components`), used
- * as-is; a JSON Schema document (`properties`), translated by
- * {@link fromJsonSchema} — this is the PUBLISHED package form the citizen
- * /apply page now receives; and the legacy flat `fields` list.
+ * form-js documents (`components[]`) are the single source of truth and are
+ * passed through untouched. JSON Schema documents (`properties`) are translated
+ * via {@link fromJsonSchema}. The legacy flat `fields` list (FormFieldType)
+ * is only used as a last resort for known legacy forms.
  */
+function isFileComponent(component: unknown): boolean {
+  if (!component || typeof component !== 'object') return false;
+  const c = component as Record<string, unknown>;
+  const type = typeof c['type'] === 'string' ? c['type'].toLowerCase() : '';
+  if (type === 'filepicker' || type === 'file' || type === 'fileupload') {
+    return true;
+  }
+  // Some form-js versions use 'type' with different casing
+  if (c['type'] === 'filepicker') return true;
+  return false;
+}
+
+function extractFileFields(components: unknown[]): FormJsFileField[] {
+  const result: FormJsFileField[] = [];
+  for (const comp of components) {
+    if (!comp || typeof comp !== 'object') continue;
+    const c = comp as Record<string, unknown>;
+    if (Array.isArray(c['components'])) {
+      result.push(...extractFileFields(c['components'] as unknown[]));
+    }
+    if (isFileComponent(c)) {
+      const key = typeof c['key'] === 'string' ? c['key'] : (typeof c['id'] === 'string' ? c['id'] : '');
+      if (key) {
+        const label = typeof c['label'] === 'string' ? c['label'] : key;
+        const validate = c['validate'] as Record<string, unknown> | undefined;
+        result.push({ key, label, required: !!validate?.['required'] });
+      }
+    }
+  }
+  return result;
+}
+
+function stripFileComponents(components: unknown[]): unknown[] {
+  const result: unknown[] = [];
+  for (const comp of components) {
+    if (!comp || typeof comp !== 'object') continue;
+    const c = comp as Record<string, unknown>;
+    if (isFileComponent(c)) {
+      // Drop filepicker components - we render custom uploader outside form-js
+      continue;
+    }
+    if (Array.isArray(c['components'])) {
+      const cloned = { ...c, components: stripFileComponents(c['components'] as unknown[]) };
+      result.push(cloned);
+      continue;
+    }
+    result.push(comp);
+  }
+  return result;
+}
+
+function stripFilePickersFromSchema(schema: unknown): { schema: unknown; fileFields: FormJsFileField[] } {
+  if (!schema || typeof schema !== 'object') {
+    return { schema, fileFields: [] };
+  }
+  const s = schema as Record<string, unknown>;
+  if (Array.isArray(s['components'])) {
+    const fileFields = extractFileFields(s['components'] as unknown[]);
+    if (fileFields.length === 0) {
+      return { schema, fileFields: [] };
+    }
+    const stripped = { ...s, components: stripFileComponents(s['components'] as unknown[]) };
+    return { schema: stripped, fileFields };
+  }
+  return { schema, fileFields: [] };
+}
+
 export function toFormSchema(schema: unknown): unknown | null {
   if (!schema) {
     return null;
   }
-  // Already a form-js schema: use it as-is so schemas authored in the form-js
-  // editor work without translation.
+
+  // Direct form-js document
   if (Array.isArray((schema as { components?: unknown[] }).components)) {
     return schema;
   }
-  // The ServiceFormSchema carrier: a PUBLISHED package form rides along as
-  // `formSchema` (P4) and wins over the lossy `fields` flattening beneath it.
-  // Recurses so the raw document itself may be either shape.
-  const raw = (schema as { formSchema?: unknown }).formSchema;
-  if (raw && typeof raw === "object") {
-    return toFormSchema(raw);
+
+  // Carrier objects may wrap the schema
+  const carrier = schema as Record<string, unknown>;
+
+  // Prefer raw form-js/json schema carried on the wrapper
+  const raw = carrier['formSchema'];
+  if (raw && typeof raw === 'object') {
+    const result = toFormSchema(raw);
+    if (result) {
+      return result;
+    }
   }
-  const properties = (schema as { properties?: unknown }).properties;
-  if (properties && typeof properties === "object" && !Array.isArray(properties)) {
+
+  // Also check for schema nested under other common keys
+  for (const key of ['schema', 'form', 'document']) {
+    const nested = carrier[key];
+    if (nested && typeof nested === 'object') {
+      const result = toFormSchema(nested);
+      if (result) {
+        return result;
+      }
+    }
+  }
+
+  // JSON Schema document
+  const properties = carrier['properties'];
+  if (properties && typeof properties === 'object' && !Array.isArray(properties)) {
     return fromJsonSchema(schema as Record<string, unknown>);
   }
-  const fields = (schema as ServiceFormSchema).fields ?? [];
+
+  // Legacy flat fields list (FormFieldType) - kept for backward compatibility
+  const fields = (carrier as Partial<ServiceFormSchema>).fields;
   if (!Array.isArray(fields) || fields.length === 0) {
     return null;
   }
-  return { type: 'default', components: fields.map(toComponent) };
+  return { type: 'default', components: (fields as any[]).map(toComponent) };
 }
 
 type UnknownRecord = Record<string, unknown>;
@@ -282,6 +375,9 @@ export class EthioFormComponent implements AfterViewInit, OnChanges, OnDestroy {
   /** Fires if the schema could not be rendered. */
   @Output() renderError = new EventEmitter<string>();
 
+  /** Emits filepicker components extracted from form-js schema (rendered by parent with custom uploader). */
+  @Output() fileFields = new EventEmitter<FormJsFileField[]>();
+
   private readonly zone = inject(NgZone);
 
   /**
@@ -343,7 +439,10 @@ export class EthioFormComponent implements AfterViewInit, OnChanges, OnDestroy {
       return;
     }
     const token = ++this.renderToken;
-    const schema = this.resolveSchema();
+    const resolved = this.resolveSchema();
+    // Extract and strip filepicker components so we only render our custom uploader
+    const { schema, fileFields } = stripFilePickersFromSchema(resolved);
+    this.fileFields.emit(fileFields);
     if (!schema) {
       // No form to show (service deselected or unconfigured): tear down whatever
       // was rendered so the previous service's fields don't linger.

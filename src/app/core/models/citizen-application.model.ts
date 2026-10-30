@@ -80,6 +80,9 @@ export interface ApplicationDetailsResponse {
   maxCorrections?: number | null;
   engineType?: string | null;
   customInstanceKey?: string | null;
+  /** Form row pinned when the application was submitted, and its version. */
+  formDefinitionId?: string | number | null;
+  formVersion?: number | null;
 }
 
 export interface ReviewDecisionRequest {
