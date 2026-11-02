@@ -1,0 +1,110 @@
+:host {
+  display: block;
+}
+
+.multi-file {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed #c4c4c4;
+  border-radius: 6px;
+  background: #fafafa;
+}
+
+.multi-file__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+}
+
+.multi-file__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.multi-file__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 13px;
+}
+
+.multi-file__icon {
+  color: #666;
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.multi-file__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-file__size {
+  color: #666;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.multi-file__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #555;
+  text-decoration: none;
+}
+
+.multi-file__empty,
+.multi-file__hint {
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+}
+
+.multi-file__limit {
+  font-size: 12px;
+  color: #e53935;
+}
+
+.multi-file__error {
+  margin: 0;
+  font-size: 12px;
+  color: #e53935;
+}
+
+.multi-file__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* The native picker is opened by the styled button, so hide the raw control
+   without taking it out of the tab order. */
+.multi-file__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.multi-file__progress {
+  margin-top: 4px;
+}

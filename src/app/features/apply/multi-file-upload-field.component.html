@@ -1,0 +1,84 @@
+<div class="multi-file">
+  @if (fieldLabel) {
+    <label class="multi-file__label" [attr.for]="fieldKey">{{ fieldLabel }}</label>
+  }
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" class="multi-file__progress"></mat-progress-bar>
+  }
+
+  @if (files().length > 0) {
+    <ul class="multi-file__list">
+      @for (file of files(); track file.id) {
+        <li class="multi-file__item">
+          <mat-icon class="multi-file__icon">insert_drive_file</mat-icon>
+          <span class="multi-file__name" [title]="file.originalName">{{ file.originalName }}</span>
+          <span class="multi-file__size">{{ humanSize(file.sizeBytes) }}</span>
+          <a
+            class="multi-file__action"
+            [href]="file.downloadUrl"
+            target="_blank"
+            rel="noopener"
+            matTooltip="Download"
+            aria-label="Download attached file"
+          >
+            <mat-icon>download</mat-icon>
+          </a>
+          @if (!readOnly) {
+            <button
+              mat-icon-button
+              type="button"
+              class="multi-file__action"
+              matTooltip="Remove"
+              aria-label="Remove attached file"
+              (click)="remove(file)"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (!loading()) {
+    <p class="multi-file__empty">No files attached yet.</p>
+  }
+
+  @if (!readOnly) {
+    <div class="multi-file__actions">
+      <input
+        #picker
+        class="multi-file__input"
+        type="file"
+        [id]="fieldKey"
+        [attr.name]="fieldKey"
+        [attr.accept]="accept || null"
+        [attr.multiple]="multiple ? '' : null"
+        [disabled]="uploading() || atLimit()"
+        (change)="onFileSelected($event)"
+      />
+      <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        [disabled]="uploading() || atLimit()"
+        (click)="picker.click()"
+      >
+        <mat-icon>attach_file</mat-icon>
+        {{ files().length > 0 ? 'Attach more files' : 'Attach files' }}
+      </button>
+      @if (atLimit()) {
+        <span class="multi-file__limit">Maximum of {{ effectiveMaxFiles() }} file(s) reached.</span>
+      }
+    </div>
+
+    <p class="multi-file__hint">{{ hint() }}</p>
+
+    @if (uploading()) {
+      <mat-progress-bar mode="indeterminate" class="multi-file__progress"></mat-progress-bar>
+    }
+  }
+
+  @if (error()) {
+    <p class="multi-file__error">{{ error() }}</p>
+  }
+</div>
