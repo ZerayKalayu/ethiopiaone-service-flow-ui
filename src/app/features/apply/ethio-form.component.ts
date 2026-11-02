@@ -31,6 +31,16 @@ export interface FormJsFileField {
   key: string;
   label: string;
   required?: boolean;
+  /**
+   * `multiple: true` from the designer: render the multi-file uploader instead
+   * of the single-file picker.
+   */
+  multiple?: boolean;
+  /** Comma-separated `accept` list, e.g. "image/png,application/pdf". */
+  accept?: string;
+  maxFiles?: number;
+  maxFileSizeMb?: number;
+  maxTotalSizeMb?: number;
 }
 
 /** The subset of the form-js `Form` instance this component drives. */
@@ -95,6 +105,47 @@ function isFileComponent(component: unknown): boolean {
   return false;
 }
 
+/** The numeric fields a file field may carry from the designer. */
+const FILE_NUMERIC_ATTRIBUTES = ['maxFiles', 'maxFileSizeMb', 'maxTotalSizeMb'] as const;
+
+function positiveNumber(value: unknown): number | undefined {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+/**
+ * The multi-file attributes of a file component, read from either a form-js
+ * document (where the designer stored them as plain properties) or the JSON
+ * Schema extras the modeler's codec writes (`x-form-js-*`).
+ */
+function fileFieldExtras(source: Record<string, unknown>): Partial<FormJsFileField> {
+  const extras: Partial<FormJsFileField> = {};
+
+  const multiple = source['multiple'] ?? source['x-form-js-multiple'];
+  if (multiple === true || multiple === 'true') {
+    extras.multiple = true;
+  }
+
+  const accept = source['accept'] ?? source['x-form-js-accept'];
+  if (typeof accept === 'string' && accept.trim().length > 0) {
+    extras.accept = accept.trim();
+  }
+
+  const camel: Record<string, string> = {
+    maxFiles: 'x-form-js-max-files',
+    maxFileSizeMb: 'x-form-js-max-file-size-mb',
+    maxTotalSizeMb: 'x-form-js-max-total-size-mb',
+  };
+  for (const attribute of FILE_NUMERIC_ATTRIBUTES) {
+    const value = positiveNumber(source[attribute] ?? source[camel[attribute]]);
+    if (value !== undefined) {
+      extras[attribute] = value;
+    }
+  }
+
+  return extras;
+}
+
 function extractFileFields(components: unknown[]): FormJsFileField[] {
   const result: FormJsFileField[] = [];
   for (const comp of components) {
@@ -108,7 +159,7 @@ function extractFileFields(components: unknown[]): FormJsFileField[] {
       if (key) {
         const label = typeof c['label'] === 'string' ? c['label'] : key;
         const validate = c['validate'] as Record<string, unknown> | undefined;
-        result.push({ key, label, required: !!validate?.['required'] });
+        result.push({ key, label, required: !!validate?.['required'], ...fileFieldExtras(c) });
       }
     }
   }
@@ -231,14 +282,46 @@ export function fromJsonSchema(jsonSchema: Record<string, unknown>): unknown | n
     // Workaround for typo in database: "fllName" -> "fileName"
     const componentKey = key === 'fllName' ? 'fileName' : key;
 
+    const titleVal = property["title"];
+    const descriptionVal = property["description"];
+    const labelFromTitle =
+      typeof titleVal === "string" && titleVal.trim() !== "" && titleVal !== componentKey
+        ? titleVal
+        : undefined;
+    const labelFromDescription =
+      typeof descriptionVal === "string" && descriptionVal.trim() !== "" ? descriptionVal : undefined;
     const component: UnknownRecord = {
       id: componentKey,
       key: componentKey,
       type: formJsType,
-      label: firstDefined(property["title"], property["label"]) ?? componentKey,
+      label: firstDefined(labelFromTitle, labelFromDescription, titleVal, property["label"]) ?? componentKey,
     };
     if (property["description"] !== undefined) {
       component["description"] = property["description"];
+    }
+    // form-js datetime fields key their visible label off `dateLabel`; carry it
+    // across (seeding from title/description for older rows) so the citizen sees
+    // the label instead of a bare "mm/dd/yyyy" placeholder.
+    // NOTE: we also fall back to the raw `titleVal` (even when it equals the key)
+    // because a datetime field whose title happens to equal its camelCase key name
+    // (e.g. `"title": "dateOfBirth"` on key `"dateOfBirth"`) would otherwise end
+    // up with no dateLabel at all, causing form-js to show only "mm/dd/yyyy" with
+    // no visible field label.
+    if (formJsType === "datetime") {
+      const dateLabel = firstDefined(
+        property["x-form-js-date-label"],
+        property["dateLabel"],
+        labelFromTitle,
+        labelFromDescription,
+        titleVal,
+      );
+      if (dateLabel !== undefined) {
+        component["dateLabel"] = dateLabel;
+      }
+      const timeLabel = firstDefined(property["x-form-js-time-label"], property["timeLabel"]);
+      if (timeLabel !== undefined) {
+        component["timeLabel"] = timeLabel;
+      }
     }
     for (const attribute of ["min", "max", "maxLength"]) {
       if (property[attribute] !== undefined) {
@@ -251,6 +334,12 @@ export function fromJsonSchema(jsonSchema: Record<string, unknown>): unknown | n
     if (allowed.length > 0) {
       component["valuesSource"] = "static";
       component["values"] = allowed.map((value) => ({ value, label: String(value) }));
+    }
+    if (isFileComponent(component)) {
+      // `multiple`/`accept`/limits have no JSON Schema home; the modeler's codec
+      // stores them as `x-form-js-*` extras. Carry them onto the component so
+      // the apply page can render the multi-file uploader for this field.
+      Object.assign(component, fileFieldExtras(property));
     }
     return component;
   });
@@ -313,6 +402,9 @@ function toComponent(field: FormField): Record<string, unknown> {
   }
   if (field.maxLength != null) {
     component['maxLength'] = field.maxLength;
+  }
+  if (field.multiple === true) {
+    component['multiple'] = true;
   }
   return component;
 }

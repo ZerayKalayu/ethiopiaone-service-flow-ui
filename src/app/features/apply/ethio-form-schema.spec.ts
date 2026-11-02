@@ -271,6 +271,47 @@ describe('toFormSchema with a raw JSON Schema document', () => {
     expect(toFormSchema({ type: 'object', properties: {} })).toBeNull();
   });
 
+  it('sets dateLabel on a datetime field even when its title equals the property key', () => {
+    // Regression: when a designer saves a datetime field without changing the
+    // auto-generated label, the stored JSON Schema ends up with
+    // `"title": "dateOfBirth"` on key `"dateOfBirth"`.  The citizen /apply page
+    // was discarding that title (labelFromTitle guard checks title !== key) so
+    // `dateLabel` was never set and form-js rendered only "mm/dd/yyyy" with no
+    // visible label.
+    const schema = toFormSchema({
+      type: 'object',
+      properties: {
+        dateOfBirth: {
+          title: 'dateOfBirth',
+          'x-form-js-type': 'datetime',
+          type: 'string',
+        },
+      },
+    });
+
+    const components = componentsOf(schema);
+    expect(components[0]['type']).toBe('datetime');
+    expect(components[0]['dateLabel']).toBe('dateOfBirth');
+  });
+
+  it('prefers a human-readable title over the key-equal title for the dateLabel', () => {
+    // When the designer did type a proper label ("Date of Birth") that differs
+    // from the key, it must be preferred.
+    const schema = toFormSchema({
+      type: 'object',
+      properties: {
+        dateOfBirth: {
+          title: 'Date of Birth',
+          'x-form-js-type': 'datetime',
+          type: 'string',
+        },
+      },
+    });
+
+    const components = componentsOf(schema);
+    expect(components[0]['dateLabel']).toBe('Date of Birth');
+  });
+
   it('prefers the carrier formSchema over its lossy fields flattening', () => {
     const carrier = {
       ...schemaWith([field({ key: 'flattened' })]),

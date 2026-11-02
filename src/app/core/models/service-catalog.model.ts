@@ -139,7 +139,7 @@ export interface AdminAuditEntry {
   createdAt: string;
 }
 
-export type FormFieldType = 'TEXT' | 'DATE' | 'ENUM' | 'NUMBER' | 'BOOLEAN';
+export type FormFieldType = 'TEXT' | 'DATE' | 'ENUM' | 'NUMBER' | 'BOOLEAN' | 'FILE';
 
 export interface FormField {
   key: string;
@@ -150,6 +150,32 @@ export interface FormField {
   min?: number | null;
   max?: number | null;
   maxLength?: number | null;
+  /**
+   * When true, allows selecting multiple files for this field.
+   * Only used when the multi-file-upload feature flag is enabled.
+   * Default: false (backward compatible).
+   */
+  multiple?: boolean;
+  /**
+   * Maximum number of files allowed for this field.
+   * Only considered when `multiple` is true.
+   */
+  maxFiles?: number;
+  /**
+   * Maximum size per file in MB.
+   * Only considered when `multiple` is true.
+   */
+  maxFileSizeMb?: number;
+  /**
+   * Maximum total size in MB for all files uploaded to this field.
+   * Only considered when `multiple` is true.
+   */
+  maxTotalSizeMb?: number;
+  /**
+   * Accepted MIME types, comma-separated (e.g. "image/*,application/pdf").
+   * Only considered when `multiple` is true.
+   */
+  accept?: string;
 }
 
 export interface ServiceFormSchema {

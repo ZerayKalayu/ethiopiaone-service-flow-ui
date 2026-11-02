@@ -1,3 +1,4 @@
+import { firstValueFrom } from 'rxjs';
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule, CurrencyPipe } from '@angular/common';
@@ -13,6 +14,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
 import { EthioFormComponent } from './ethio-form.component';
+import { MultiFileUploadFieldComponent } from './multi-file-upload-field.component';
 
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { ServiceCatalogService } from '../../core/services/service-catalog.service';
@@ -26,7 +28,8 @@ import {
   FormField,
 } from '../../core/models/service-catalog.model';
 import { ApplicationSubmittedResponse, PresignedUploadRequest } from '../../core/models/citizen-application.model';
-import { firstValueFrom } from 'rxjs';
+import { MultiFileFileMeta } from '../../core/models/multi-file.model';
+import { environment } from '../../../environments/environment';
 import type { FormJsFileField } from './ethio-form.component';
 
 /**
@@ -40,7 +43,13 @@ function rawRequiredFields(raw: Record<string, unknown>): FormField[] {
   const properties = (raw['properties'] ?? {}) as Record<string, Record<string, unknown>>;
   return required.map((key) => ({
     key,
-    label: String(properties[key]?.['title'] ?? properties[key]?.['label'] ?? key),
+    label: String(
+      properties[key]?.['x-form-js-date-label'] ??
+      properties[key]?.['dateLabel'] ??
+      properties[key]?.['title'] ??
+      properties[key]?.['label'] ??
+      key
+    ),
     type: 'TEXT' as const,
     required: true,
     allowedValues: [],
@@ -73,6 +82,7 @@ function rawRequiredFields(raw: Record<string, unknown>): FormField[] {
     MatDividerModule,
     PageHeader,
     EthioFormComponent,
+    MultiFileUploadFieldComponent,
   ],
   templateUrl: './apply.html',
   styleUrls: ['./apply.scss'],
@@ -105,9 +115,14 @@ export class ApplyPage implements OnInit {
   private formKeyFromRoute: string | null = null;
 
   // File upload state
-  protected readonly fileUploads = signal<Record<string, { file: File; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } }>>({});
+  protected readonly fileUploads = signal<Record<string, { file: File | null; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } }>>({});
   protected readonly uploadingFiles = signal(false);
-  private applicationId = crypto.randomUUID();
+  protected applicationId = crypto.randomUUID();
+
+  /** True when this field is designed as a multi-file field and the flag is on. */
+  protected isMultiFileField(field: FormField): boolean {
+    return field.multiple === true && environment.features?.multiFileUpload?.enabled === true;
+  }
 
   protected applicant = this.emptyApplicant();
 
@@ -354,9 +369,14 @@ export class ApplyPage implements OnInit {
     const mapped: FormField[] = fields.map((f) => ({
       key: f.key,
       label: f.label || f.key,
-      type: 'FILE' as any,
+      type: 'FILE',
       required: !!f.required,
       allowedValues: [],
+      multiple: !!f.multiple,
+      accept: f.accept,
+      maxFiles: f.maxFiles,
+      maxFileSizeMb: f.maxFileSizeMb,
+      maxTotalSizeMb: f.maxTotalSizeMb,
     }));
     this.formJsFileFields.set(mapped);
   }
@@ -368,34 +388,40 @@ export class ApplyPage implements OnInit {
     }
     const schema = this.schema();
     if (!schema?.fields) return [];
-    const legacy = schema.fields.filter((f: any) => f.type === 'FILE');
+    const legacy = schema.fields.filter((f: FormField) => f.type === 'FILE');
     if (legacy.length > 0) {
       return legacy;
     }
     // Fallback: scan formSchema/components for filepicker
-    const rawSchema: any = (schema as any)?.formSchema || (schema as any)?.schema || schema;
-    if (rawSchema && Array.isArray(rawSchema.components)) {
+    const rawSchema = (schema.formSchema ?? (schema as unknown as Record<string, unknown>)) as Record<string, unknown> | null;
+    if (rawSchema && Array.isArray(rawSchema['components'])) {
       const found: FormField[] = [];
-      const walk = (comps: any[]) => {
-        for (const c of comps) {
-          if (!c || typeof c !== 'object') continue;
-          if (Array.isArray(c.components)) walk(c.components);
-          const t = typeof c.type === 'string' ? c.type.toLowerCase() : '';
+      const walk = (comps: unknown[]) => {
+        for (const raw of comps) {
+          if (!raw || typeof raw !== 'object') continue;
+          const c = raw as Record<string, unknown>;
+          if (Array.isArray(c['components'])) walk(c['components'] as unknown[]);
+          const t = typeof c['type'] === 'string' ? c['type'].toLowerCase() : '';
           if (t === 'filepicker' || t === 'file' || t === 'fileupload') {
-            const key = c.key || c.id;
+            const key = (c['key'] ?? c['id']) as string | undefined;
             if (key && !found.find((x) => x.key === key)) {
               found.push({
                 key,
-                label: c.label || key,
-                type: 'FILE' as any,
-                required: !!(c.validate?.required),
+                label: typeof c['label'] === 'string' ? c['label'] : key,
+                type: 'FILE',
+                required: !!(c['validate'] as Record<string, unknown> | undefined)?.['required'],
                 allowedValues: [],
+                multiple: c['multiple'] === true,
+                accept: typeof c['accept'] === 'string' ? c['accept'] : undefined,
+                maxFiles: numberOrUndefined(c['maxFiles']),
+                maxFileSizeMb: numberOrUndefined(c['maxFileSizeMb']),
+                maxTotalSizeMb: numberOrUndefined(c['maxTotalSizeMb']),
               });
             }
           }
         }
       };
-      walk(rawSchema.components);
+      walk(rawSchema['components'] as unknown[]);
       if (found.length > 0) {
         this.formJsFileFields.set(found);
         return found;
@@ -414,6 +440,29 @@ export class ApplyPage implements OnInit {
     this.fileUploads.set(uploads);
 
     this.uploadFile(field.key, file);
+  }
+
+  // ── Multi-file upload handler (multiple: true fields) ─────────────────────
+  /**
+   * Receives the full attached-file list of one field from
+   * {@link MultiFileUploadFieldComponent}. The list is stored in `values` so
+   * `doSubmit` folds it into the payload's `uploadedDocuments`, which is what
+   * the backend turns into `uploaded_documents` rows on submit.
+   */
+  protected onMultiFileChanged(fieldKey: string, files: MultiFileFileMeta[]): void {
+    this.values[fieldKey] = files.map((file) => ({
+      id: file.id,
+      originalFileName: file.originalName,
+      contentType: file.mimeType,
+      size: file.sizeBytes,
+      storageUrl: file.downloadUrl,
+      bucketName: file.bucketName,
+      objectName: file.storedName,
+    }));
+
+    const uploads = { ...this.fileUploads() };
+    uploads[fieldKey] = { file: null, uploading: false, progress: 100 };
+    this.fileUploads.set(uploads);
   }
 
   private async uploadFile(fieldKey: string, file: File): Promise<void> {
@@ -489,7 +538,7 @@ export class ApplyPage implements OnInit {
     }
   }
 
-  protected getFileUploadStatus(fieldKey: string): { file: File; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } } | null {
+  protected getFileUploadStatus(fieldKey: string): { file: File | null; uploading: boolean; progress: number; uploadedRef?: { id: string; bucket: string; bucketName: string; objectName: string; downloadUrl: string; contentType: string } } | null {
     return this.fileUploads()[fieldKey] || null;
   }
 
@@ -560,7 +609,13 @@ export class ApplyPage implements OnInit {
         const k = key === 'fllName' ? 'fileName' : key;
         return {
           key: k,
-          label: String(properties[key]?.['title'] ?? properties[key]?.['label'] ?? key),
+          label: String(
+        properties[key]?.['x-form-js-date-label'] ??
+        properties[key]?.['dateLabel'] ??
+        properties[key]?.['title'] ??
+        properties[key]?.['label'] ??
+        key
+      ),
           type: 'TEXT' as const,
           required: true,
           allowedValues: [],
@@ -651,18 +706,37 @@ export class ApplyPage implements OnInit {
       this.submitLock = false;
       return;
     }
-    const uploadedDocuments = Object.values(this.fileUploads())
-      .filter(u => u.uploadedRef)
-      .map(u => ({
-        id: u.uploadedRef!.id,
-        originalFileName: u.file.name,
-        contentType: u.uploadedRef!.contentType,
-        size: u.file.size,
-        storageUrl: u.uploadedRef!.downloadUrl,
-        bucketName: u.uploadedRef!.bucketName,
-        objectName: u.uploadedRef!.objectName,
-      }));
+    // Build uploadedDocuments: prefer multi-file list from values[fieldKey],
+    // fall back to single-file from fileUploads
+    const uploadedDocuments: Array<{ id: string; originalFileName: string; contentType: string; size: number; storageUrl: string; bucketName: string; objectName: string }> = [];
 
+    // First, check for multi-file fields (values[fieldKey] is an array)
+    const fileFieldKeys = Object.keys(this.fileUploads()).filter(key => this.values[key] instanceof Array);
+    for (const key of fileFieldKeys) {
+      const multiDocs = this.values[key] as Array<{ id: string; originalFileName: string; contentType: string; size: number; storageUrl: string; bucketName: string; objectName: string }>;
+      uploadedDocuments.push(...multiDocs);
+    }
+
+    // Then, add single-file uploads from fileUploads that are not already covered by multi-file
+    const singleFileKeys = Object.keys(this.fileUploads()).filter(key => !(this.values[key] instanceof Array));
+    for (const key of singleFileKeys) {
+      const upload = this.fileUploads()[key];
+      if (upload?.uploadedRef) {
+        // Check if this file is already included in multi-documents (by id)
+        const alreadyIncluded = uploadedDocuments.some(d => d.id === upload.uploadedRef!.id);
+        if (!alreadyIncluded) {
+          uploadedDocuments.push({
+            id: upload.uploadedRef!.id,
+            originalFileName: upload.file?.name ?? 'attachment',
+            contentType: upload.uploadedRef!.contentType,
+            size: upload.file?.size ?? 0,
+            storageUrl: upload.uploadedRef!.downloadUrl,
+            bucketName: upload.uploadedRef!.bucketName,
+            objectName: upload.uploadedRef!.objectName,
+          });
+        }
+      }
+    }
 
     const payload = {
       serviceId: svc.id,
@@ -710,4 +784,10 @@ function sameValues(a: Record<string, unknown>, b: Record<string, unknown>): boo
     return false;
   }
   return aKeys.every((key) => JSON.stringify(a[key]) === JSON.stringify(b[key]));
+}
+
+/** A positive number from an untyped schema value, or undefined. */
+function numberOrUndefined(value: unknown): number | undefined {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }

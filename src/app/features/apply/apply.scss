@@ -153,3 +153,15 @@
     cursor: pointer;
   }
 }
+
+/* Move mat-form-field description above the input */
+.describing .mat-form-field-outline-gap {
+  order: -1;
+  margin-right: 1rem;
+}
+
+/* Target date inputs specifically */
+input[type="date"] + .mat-form-field-description {
+  margin-top: -1.5rem;
+  order: -1;
+}

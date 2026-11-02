@@ -11,52 +11,51 @@
 />
 
 <div class="apply">
-  <ng-container *ngIf="!result()">
-    <!-- Service picker -->
-    <mat-card>
-    <mat-card-header>
-      <mat-icon mat-card-avatar>storefront</mat-icon>
-      <mat-card-title>1 · Choose a service</mat-card-title>
-      <mat-card-subtitle>Choose the service you need</mat-card-subtitle>
-    </mat-card-header>
-    <mat-card-content class="apply__picker">
-      <mat-form-field appearance="outline">
-        <mat-label>Public service</mat-label>
-        <mat-select
-          [(ngModel)]="selectedServiceId"
-          (selectionChange)="onServiceChange()"
-          [disabled]="loading()"
-        >
-          <mat-option *ngFor="let svc of services()" [value]="svc.id">
-            {{ svc.name }}
-            <span class="apply__category">
-              ({{ categoryNameFor(svc.categoryId) }})
-            </span>
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <mat-form-field
-        appearance="outline"
-        *ngIf="selectedService() && serviceTypes().length > 0"
+  <!-- Service picker -->
+  <mat-card>
+  <mat-card-header>
+    <mat-icon mat-card-avatar>storefront</mat-icon>
+    <mat-card-title>1 · Choose a service</mat-card-title>
+    <mat-card-subtitle>Choose the service you need</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content class="apply__picker">
+    <mat-form-field appearance="outline">
+      <mat-label>Public service</mat-label>
+      <mat-select
+        [(ngModel)]="selectedServiceId"
+        (selectionChange)="onServiceChange()"
+        [disabled]="loading()"
       >
-        <mat-label>What would you like to do?</mat-label>
-        <mat-select
-          [(ngModel)]="selectedTypeCode"
-          (selectionChange)="onTypeChange()"
+        <mat-option *ngFor="let svc of services()" [value]="svc.id">
+          {{ svc.name }}
+          <span class="apply__category">
+            ({{ categoryNameFor(svc.categoryId) }})
+          </span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field
+      appearance="outline"
+      *ngIf="selectedService() && serviceTypes().length > 0"
+    >
+      <mat-label>What would you like to do?</mat-label>
+      <mat-select
+        [(ngModel)]="selectedTypeCode"
+        (selectionChange)="onTypeChange()"
+      >
+        <mat-option
+          *ngFor="let type of serviceTypesFor(selectedService()!)"
+          [value]="type.typeCode"
         >
-          <mat-option
-            *ngFor="let type of serviceTypesFor(selectedService()!)"
-            [value]="type.typeCode"
-          >
-            {{ type.displayName }}
-            <span *ngIf="type.cost" class="apply__cost">
-              — {{ type.cost | currency: 'ETB' }}
-            </span>
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </mat-card-content>
+          {{ type.displayName }}
+          <span *ngIf="type.cost" class="apply__cost">
+            — {{ type.cost | currency: 'ETB' }}
+          </span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </mat-card-content>
   </mat-card>
 
   <!-- Form load error -->
@@ -88,21 +87,35 @@
         (fileFields)="onFormJsFileFields($event)"
       />
 
-      <!-- File upload fields (not supported by form-js viewer) -->
+      <!-- File upload fields (form-js has no multi-file control) -->
       <div class="apply__file-uploads" *ngIf="getFilePickerFields().length > 0">
         <mat-divider></mat-divider>
         <h3>Attachments</h3>
         <div class="apply__file-list">
           @for (field of getFilePickerFields(); track field.key) {
             <div class="apply__file-item">
-              <div class="apply__file-field">
-                <div class="apply__file-label">{{ field.label }}</div>
+              @if (isMultiFileField(field)) {
+                <app-multi-file-upload-field
+                  [submissionId]="applicationId"
+                  [fieldKey]="field.key"
+                  [fieldLabel]="field.label"
+                  [multiple]="true"
+                  [accept]="field.accept ?? null"
+                  [maxFiles]="field.maxFiles ?? null"
+                  [maxFileSizeMb]="field.maxFileSizeMb ?? null"
+                  [maxTotalSizeMb]="field.maxTotalSizeMb ?? null"
+                  [readOnly]="false"
+                  (filesChanged)="onMultiFileChanged(field.key, $event)"
+                />
+              } @else {
+                <label class="apply__file-label" [attr.for]="field.key">{{ field.label }}</label>
                 <div class="apply__file-box">
                   <input
                     class="apply__file-input"
                     type="file"
+                    [id]="field.key"
                     [attr.name]="field.key"
-                    accept="*/*"
+                    [attr.accept]="field.accept || null"
                     (change)="onFileSelected(field, $event)"
                     [disabled]="getFileUploadStatus(field.key)?.uploading"
                   />
@@ -111,15 +124,12 @@
                   <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
                 }
                 @if (getFileUploadStatus(field.key)?.uploadedRef) {
-                  <mat-icon class="apply__file-remove" color="primary" (click)="removeFile(field.key)" matTooltip="Remove file">close</mat-icon>
+                  <div class="apply__file-uploaded">
+                    <mat-icon>insert_drive_file</mat-icon>
+                    <span>{{ getFileUploadStatus(field.key)?.file?.name }}</span>
+                    <mat-icon class="remove-btn" (click)="removeFile(field.key)" matTooltip="Remove">close</mat-icon>
+                  </div>
                 }
-              </div>
-              @if (getFileUploadStatus(field.key)?.uploadedRef) {
-                <div class="apply__file-uploaded">
-                  <mat-icon>insert_drive_file</mat-icon>
-                  <span>{{ getFileUploadStatus(field.key)?.file?.name }}</span>
-                  <mat-icon (click)="removeFile(field.key)" matTooltip="Remove" class="remove-btn">close</mat-icon>
-                </div>
               }
             </div>
           }
@@ -192,10 +202,6 @@
           <mat-label>Zone</mat-label>
           <input matInput [(ngModel)]="applicant.zone" />
         </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Woreda</mat-label>
-          <input matInput [(ngModel)]="applicant.woreda" />
-        </mat-form-field>
       </div>
     </mat-card-content>
   </mat-card>
@@ -218,5 +224,4 @@
       mode="indeterminate"
     ></mat-progress-bar>
   </div>
-	</ng-container>
 </div>
