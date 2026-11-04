@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,16 +11,31 @@ import { MatListModule } from '@angular/material/list';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 import { CitizenApplicationService } from '../../../../core/services/citizen-application.service';
 import { TaskService } from '../../../../core/services/task.service';
 import { CustomWorkflowService } from '../../../../core/services/custom-workflow.service';
 import { ServiceCatalogService } from '../../../../core/services/service-catalog.service';
+import { ApplicationFeedbackService } from '../../../../core/services/application-feedback.service';
 import {
   ApplicationDetailsResponse,
   UploadedDocument,
 } from '../../../../core/models/citizen-application.model';
 import { WorkflowTaskDetail } from '../../../../core/models/task.model';
+import {
+  ApplicationComment,
+  CommentVisibility,
+  CommentType,
+  InfoRequest,
+  InfoRequestItem,
+  InfoRequestItemKind,
+  InfoRequestStatus,
+} from '../../../../core/models/feedback.model';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import {
@@ -31,6 +47,7 @@ import {
   imports: [
     DatePipe,
     DecimalPipe,
+    FormsModule,
     RouterLink,
     MatCardModule,
     MatIconModule,
@@ -40,7 +57,12 @@ import {
     MatListModule,
     MatDividerModule,
     MatChipsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatExpansionModule,
     MatDialogModule,
+    MatSnackBarModule,
     PageHeader,
     StatusBadge,
   ],
@@ -52,7 +74,9 @@ export class CitizenApplicationReview implements OnInit {
   private readonly taskService = inject(TaskService);
   private readonly customWorkflow = inject(CustomWorkflowService);
   private readonly catalog = inject(ServiceCatalogService);
+  private readonly feedback = inject(ApplicationFeedbackService);
   private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
 
   /** Bound from the `:referenceNumber` route parameter. */
   readonly referenceNumber = input.required<string>();
@@ -62,6 +86,25 @@ export class CitizenApplicationReview implements OnInit {
   protected readonly loading = signal(true);
   protected readonly error = signal('');
   protected readonly formLabelMap = signal<Record<string, string>>({});
+
+  /* ── Feedback (comments + info requests) ── */
+  protected readonly comments = signal<ApplicationComment[]>([]);
+  protected readonly infoRequests = signal<InfoRequest[]>([]);
+  protected readonly loadingComments = signal(false);
+  protected readonly loadingInfoRequests = signal(false);
+  protected readonly errorComments = signal('');
+  protected readonly errorInfoRequests = signal('');
+  protected readonly newCommentBody = signal('');
+  protected readonly newCommentVisibility = signal<CommentVisibility>(CommentVisibility.INTERNAL);
+  protected readonly newInfoRequestItems = signal<{ kind: InfoRequestItemKind; label: string; required: boolean }[]>([]);
+  protected readonly newInfoRequestDueDate = signal<string | null>(null);
+  protected readonly expandingInfoRequest = signal<string | null>(null);
+  protected readonly respondingItem = signal<{ requestId: string; itemId: string; fileIds: string[] } | null>(null);
+  protected readonly responseFileIdsInput = signal('');
+
+  /* Expose enums to the template */
+  protected readonly CommentVisibility = CommentVisibility;
+  protected readonly InfoRequestItemKind = InfoRequestItemKind;
 
   protected readonly imageDocuments = computed(() =>
     (this.application()?.documents ?? []).filter((doc) =>
@@ -94,6 +137,8 @@ export class CitizenApplicationReview implements OnInit {
         this.loading.set(false);
         this.loadTasks();
         this.loadFormLabels(application);
+        this.loadComments();
+        this.loadInfoRequests();
       },
       error: () => {
         this.error.set('Failed to load the application details.');
@@ -196,6 +241,160 @@ export class CitizenApplicationReview implements OnInit {
       next: (tasks) => this.openTasks.set(tasks),
       error: () => {},
     });
+  }
+
+  /* ── Comments ── */
+
+  loadComments(): void {
+    const app = this.application();
+    if (!app) return;
+    this.loadingComments.set(true);
+    this.errorComments.set('');
+    this.feedback.listComments(app.applicationId).subscribe({
+      next: (comments) => this.comments.set(comments),
+      error: () => {
+        this.errorComments.set('Failed to load comments.');
+        this.loadingComments.set(false);
+      },
+      complete: () => this.loadingComments.set(false),
+    });
+  }
+
+  addComment(): void {
+    const app = this.application();
+    if (!app || !this.newCommentBody().trim()) return;
+    this.loadingComments.set(true);
+    this.feedback
+      .addComment(app.applicationId, this.newCommentBody(), this.newCommentVisibility())
+      .subscribe({
+        next: (comment) => {
+          this.comments.set([...this.comments(), comment]);
+          this.newCommentBody.set('');
+          this.newCommentVisibility.set(CommentVisibility.INTERNAL);
+          this.snackBar.open('Comment added.', 'Close', { duration: 2000 });
+        },
+        error: () => {
+          this.errorComments.set('Failed to add comment.');
+          this.snackBar.open('Failed to add comment.', 'Close', { duration: 3000 });
+        },
+        complete: () => this.loadingComments.set(false),
+      });
+  }
+
+  /* ── Info requests ── */
+
+  loadInfoRequests(): void {
+    const app = this.application();
+    if (!app) return;
+    this.loadingInfoRequests.set(true);
+    this.errorInfoRequests.set('');
+    this.feedback.listInfoRequests(app.applicationId).subscribe({
+      next: (requests) => this.infoRequests.set(requests),
+      error: () => {
+        this.errorInfoRequests.set('Failed to load info requests.');
+        this.loadingInfoRequests.set(false);
+      },
+      complete: () => this.loadingInfoRequests.set(false),
+    });
+  }
+
+  addInfoRequestItem(kind: InfoRequestItemKind, label: string, required: boolean): void {
+    if (!label.trim()) return;
+    this.newInfoRequestItems.set([
+      ...this.newInfoRequestItems(),
+      { kind, label: label.trim(), required },
+    ]);
+  }
+
+  removeInfoRequestItem(index: number): void {
+    const items = this.newInfoRequestItems();
+    items.splice(index, 1);
+    this.newInfoRequestItems.set([...items]);
+  }
+
+  createInfoRequest(): void {
+    const app = this.application();
+    if (!app || this.newInfoRequestItems().length === 0) return;
+    this.loadingInfoRequests.set(true);
+    this.feedback
+      .createInfoRequest(
+        app.applicationId,
+        this.newInfoRequestItems().map((i) => ({
+          kind: i.kind,
+          label: i.label,
+          required: i.required,
+        })),
+        this.newInfoRequestDueDate()
+      )
+      .subscribe({
+        next: (request) => {
+          this.infoRequests.set([...this.infoRequests(), request]);
+          this.newInfoRequestItems.set([]);
+          this.newInfoRequestDueDate.set(null);
+          this.snackBar.open('Info request created.', 'Close', { duration: 2000 });
+        },
+        error: () => {
+          this.errorInfoRequests.set('Failed to create info request.');
+          this.snackBar.open('Failed to create info request.', 'Close', { duration: 3000 });
+        },
+        complete: () => this.loadingInfoRequests.set(false),
+      });
+  }
+
+  respondToItem(requestId: string, itemId: string): void {
+    const current = this.respondingItem();
+    if (current && current.requestId === requestId && current.itemId === itemId) {
+      this.respondingItem.set(null);
+      return;
+    }
+    this.respondingItem.set({ requestId, itemId, fileIds: [] });
+  }
+
+  submitItemResponse(): void {
+    const r = this.respondingItem();
+    if (!r) return;
+    const app = this.application();
+    if (!app) return;
+    r.fileIds = this.responseFileIdsInput().split(',').map((s) => s.trim()).filter(Boolean);
+    this.feedback
+      .respondItem(app.applicationId, r.requestId, r.itemId, r.fileIds)
+      .subscribe({
+        next: () => {
+          this.loadInfoRequests();
+          this.respondingItem.set(null);
+          this.responseFileIdsInput.set('');
+          this.snackBar.open('Response submitted.', 'Close', { duration: 2000 });
+        },
+        error: () => {
+          this.snackBar.open('Failed to submit response.', 'Close', { duration: 3000 });
+        },
+      });
+  }
+
+  /* ── Helpers ── */
+
+  protected visibilityLabel(v: CommentVisibility): string {
+    return v === CommentVisibility.CITIZEN_VISIBLE ? 'Citizen visible' : 'Internal';
+  }
+
+  protected statusLabel(s: InfoRequestStatus): string {
+    return s;
+  }
+
+  protected kindLabel(k: InfoRequestItemKind): string {
+    return k;
+  }
+
+  protected trackByComment(_: number, c: ApplicationComment): string {
+    return c.id;
+  }
+
+  protected trackByInfoRequest(_: number, r: InfoRequest): string {
+    return r.id;
+  }
+
+  protected trackByItem(_: number, i: InfoRequestItem): string {
+    return i.id;
   }
 
   previewDocument(doc: UploadedDocument): void {

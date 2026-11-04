@@ -20,6 +20,14 @@ export interface WorkflowTaskWorklistItem {
   instanceKey?: string | null;
 }
 
+export interface WorkflowTaskContext {
+  referenceNumber: string;
+  serviceName: string;
+  serviceType: string | null;
+  processingOption: string | null;
+  applicantName: string | null;
+}
+
 export interface WorkflowTaskDetail {
   id: string;
   userTaskKey: number;
@@ -31,6 +39,12 @@ export interface WorkflowTaskDetail {
   createdAt: string;
   claimedAt: string | null;
   completedAt: string | null;
+  requiredRole: string | null;
+  formKey: string | null;
+  formSchema: Record<string, unknown> | null;
+  context: WorkflowTaskContext | null;
+  variables: Record<string, unknown>;
+  submitLabel: string | null;
 }
 
 export interface TaskClaimRequest {

@@ -333,6 +333,47 @@
   border-radius: 999px;
 }
 
+.task-row__state--created { background: #e8f5e9; color: #2e7d32; }
+.task-row__state--assigned { background: #fff3e0; color: #ef6c00; }
+.task-row__state--completed { background: #e3f2fd; color: #1565c0; }
+.task-row__state--canceled { background: #fdecea; color: #b71c1c; }
+
+.task-completed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--mat-sys-tertiary) 8%, transparent);
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
+  margin-top: 6px;
+
+  mat-icon {
+    color: var(--mat-sys-tertiary);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+}
+
+.task-open {
+  margin-top: 8px;
+
+  button {
+    width: 100%;
+    font-size: 13px;
+  }
+}
+
+/* Deprecated task-completion panel styles (kept for any leftover references) */
+.task-complete,
+.var-toggles,
+.extra-json {
+  display: none !important;
+}
+
 .log-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

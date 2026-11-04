@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
   Input,
@@ -37,6 +38,7 @@ const DEFAULT_MAX_TOTAL_SIZE_MB = 20;
 @Component({
   selector: 'app-multi-file-upload-field',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
     MatButtonModule,
@@ -58,8 +60,11 @@ export class MultiFileUploadFieldComponent implements OnInit, OnChanges {
   @Input({ required: true }) fieldKey!: string;
   /** Human-readable field label. */
   @Input() fieldLabel = '';
-  /** `multiple: true` from the schema (this component is the multi-file path). */
-  @Input() multiple = true;
+  @Input() set multiple(val: boolean | undefined | null) {
+    this._multiple.set(val !== false);
+  }
+  private readonly _multiple = signal(true);
+  protected readonly isMultiple = computed(() => this._multiple());
   /** Comma-separated `accept` list from the schema. */
   @Input() accept: string | null = null;
   @Input() maxFiles: number | null = null;
@@ -75,6 +80,8 @@ export class MultiFileUploadFieldComponent implements OnInit, OnChanges {
   protected readonly uploading = signal(false);
   protected readonly loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly dragOver = signal(false);
+  protected readonly fileErrors = signal<Map<string, string[]>>(new Map());
 
   protected readonly effectiveMaxFiles = computed(() => this.maxFiles ?? DEFAULT_MAX_FILES);
   protected readonly effectiveMaxFileSizeMb = computed(
@@ -136,6 +143,27 @@ export class MultiFileUploadFieldComponent implements OnInit, OnChanges {
     const picked = Array.from(input.files ?? []);
     // Reset so the same file can be picked again after being removed.
     input.value = '';
+    this.uploadPickedFiles(picked);
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(true);
+  }
+
+  protected onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(false);
+  }
+
+  protected onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragOver.set(false);
+    const picked = Array.from(event.dataTransfer?.files ?? []);
+    this.uploadPickedFiles(picked);
+  }
+
+  private uploadPickedFiles(picked: File[]): void {
     if (picked.length === 0) {
       return;
     }
@@ -174,6 +202,7 @@ export class MultiFileUploadFieldComponent implements OnInit, OnChanges {
     }
 
     this.error.set(null);
+    this.fileErrors.set(new Map());
     this.uploading.set(true);
     this.uploads
       .uploadFiles(this.submissionId, this.fieldKey, picked, {
@@ -196,7 +225,18 @@ export class MultiFileUploadFieldComponent implements OnInit, OnChanges {
         },
         error: (err: Error) => {
           this.uploading.set(false);
-          this.fail(err.message);
+          const perFileErrors = (err as { perFileErrors?: Array<{ fileName: string; error: string }> }).perFileErrors;
+          if (perFileErrors && perFileErrors.length > 0) {
+            const map = new Map<string, string[]>();
+            for (const e of perFileErrors) {
+              const existing = map.get(e.fileName) ?? [];
+              map.set(e.fileName, [...existing, e.error]);
+            }
+            this.fileErrors.set(map);
+            this.fail(`${perFileErrors.length} file(s) rejected. See below for details.`);
+          } else {
+            this.fail(err.message);
+          }
         },
       });
   }

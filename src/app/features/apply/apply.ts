@@ -119,9 +119,15 @@ export class ApplyPage implements OnInit {
   protected readonly uploadingFiles = signal(false);
   protected applicationId = crypto.randomUUID();
 
-  /** True when this field is designed as a multi-file field and the flag is on. */
+  /** True when this field is designed as a multi-file field. */
   protected isMultiFileField(field: FormField): boolean {
-    return field.multiple === true && environment.features?.multiFileUpload?.enabled === true;
+    // Use multi-file uploader for ALL file fields so the browser file picker
+    // supports selecting multiple files at once (Browse File -> multiple select).
+    // The backend /api/v2/submissions/{submissionId}/files endpoint handles batching.
+    if (field.type === 'FILE') {
+      return true;
+    }
+    return field.multiple === true;
   }
 
   protected applicant = this.emptyApplicant();

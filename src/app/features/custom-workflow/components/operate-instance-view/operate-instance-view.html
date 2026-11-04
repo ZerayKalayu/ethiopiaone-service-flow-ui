@@ -180,42 +180,26 @@
                   <b>{{ task.taskName || task.elementId }}</b>
                   <span class="mono">{{ task.elementId }}</span>
                 </div>
-                <span class="task-row__state">{{ task.state }}</span>
+                <span class="task-row__state" [class]="'task-state--' + task.state.toLowerCase()">{{ task.state }}</span>
               </div>
 
-              @if (!readOnly
-                && inst.status === 'ACTIVE'
-                && (task.state === 'CREATED' || task.state === 'ASSIGNED')
-                && canActOnTask(task)) {
-                <div class="task-complete">
-                  @if (gatewayVars(task).length > 0) {
-                    <div class="var-toggles">
-                      @for (v of gatewayVars(task); track v) {
-                        <mat-checkbox [checked]="isGatewayVarChecked(task, v)"
-                                      (change)="setGatewayVar(task, v, $event.checked)">
-                          {{ v }}
-                          @if (v === 'docValid') { <small>(approve docs)</small> }
-                          @if (v === 'paymentValid') { <small>(approve payment)</small> }
-                          @if (v === 'approved') { <small>(final approval)</small> }
-                        </mat-checkbox>
-                      }
-                    </div>
-                  }
-                  <mat-form-field appearance="outline" class="extra-json">
-                    <mat-label>Extra variables (JSON)</mat-label>
-                    <textarea matInput rows="2"
-                              [value]="extraJsonFor(task.id)"
-                              (input)="updateExtraJson(task.id, $any($event.target).value)"
-                              placeholder='{"note":"optional"}'></textarea>
-                  </mat-form-field>
-                  <button mat-flat-button color="primary"
-                          [disabled]="completeBusy()"
-                          (click)="completeActive(task)">
-                    <mat-icon>check_circle</mat-icon>
-                    {{ task.state === 'CREATED' ? 'Claim & Complete' : 'Complete' }}
-                  </button>
+              @if (task.state === 'COMPLETED') {
+                <div class="task-completed">
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Completed — values recorded as process variables.</span>
                 </div>
               }
+
+              <div class="task-open">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  (click)="openTaskInTaskList(task)"
+                >
+                  <mat-icon>open_in_new</mat-icon>
+                  Open in Task List
+                </button>
+              </div>
             }
           }
         </mat-card-content>

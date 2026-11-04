@@ -1,4 +1,16 @@
-<div class="multi-file">
+<div
+  class="multi-file"
+  [class.multi-file--drag-over]="dragOver()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave($event)"
+  (drop)="onDrop($event)"
+>
+  @if (dragOver()) {
+    <div class="multi-file__drop-overlay">
+      <p class="multi-file__drop-text">Drop files here to attach</p>
+    </div>
+  }
+
   @if (fieldLabel) {
     <label class="multi-file__label" [attr.for]="fieldKey">{{ fieldLabel }}</label>
   }
@@ -36,6 +48,11 @@
               <mat-icon>close</mat-icon>
             </button>
           }
+          @if (fileErrors().has(file.originalName)) {
+            <span class="multi-file__item-error">
+              {{ fileErrors().get(file.originalName)?.join(' · ') }}
+            </span>
+          }
         </li>
       }
     </ul>
@@ -52,7 +69,7 @@
         [id]="fieldKey"
         [attr.name]="fieldKey"
         [attr.accept]="accept || null"
-        [attr.multiple]="multiple ? '' : null"
+        [attr.multiple]="isMultiple() ? 'multiple' : null"
         [disabled]="uploading() || atLimit()"
         (change)="onFileSelected($event)"
       />

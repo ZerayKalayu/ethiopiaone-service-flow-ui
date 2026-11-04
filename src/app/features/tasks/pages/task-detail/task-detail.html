@@ -34,22 +34,24 @@
 
     <div class="detail-layout">
       <div class="detail-main">
-        <mat-card appearance="outlined">
+        <!-- Task card: name, application number, role chip -->
+        <mat-card appearance="outlined" class="task-card">
           <mat-card-header>
-            <mat-card-title>Task Information</mat-card-title>
+            <mat-card-title>Task</mat-card-title>
+            <mat-card-subtitle>{{ t.taskName }}</mat-card-subtitle>
           </mat-card-header>
           <mat-card-content>
             <mat-list>
               <mat-list-item>
                 <mat-icon matListItemIcon>badge</mat-icon>
-                <span matListItemTitle>Task name</span>
-                <span matListItemMeta class="meta-bold">{{ t.taskName }}</span>
+                <span matListItemTitle>Element ID</span>
+                <span matListItemMeta><code>{{ t.elementId }}</code></span>
               </mat-list-item>
               <mat-divider />
               <mat-list-item>
                 <mat-icon matListItemIcon>tag</mat-icon>
-                <span matListItemTitle>Element ID</span>
-                <span matListItemMeta><code>{{ t.elementId }}</code></span>
+                <span matListItemTitle>Application</span>
+                <span matListItemMeta><code>{{ t.businessKey }}</code></span>
               </mat-list-item>
               <mat-divider />
               <mat-list-item>
@@ -73,10 +75,14 @@
               </mat-list-item>
               <mat-divider />
               <mat-list-item>
-                <mat-icon matListItemIcon>tag</mat-icon>
-                <span matListItemTitle>Application</span>
+                <mat-icon matListItemIcon>policy</mat-icon>
+                <span matListItemTitle>Required Role</span>
                 <span matListItemMeta>
-                  <code>{{ t.businessKey }}</code>
+                  @if (t.requiredRole) {
+                    <mat-chip class="role-chip">{{ t.requiredRole }}</mat-chip>
+                  } @else {
+                    <span class="role-none">Any</span>
+                  }
                 </span>
               </mat-list-item>
               <mat-divider />
@@ -105,17 +111,33 @@
           </mat-card-content>
         </mat-card>
 
+        <!-- Role-based read-only banner -->
+        @if (!this.isTerminal() && !this.hasRequiredRole() && t.requiredRole) {
+          <mat-card appearance="outlined" class="readonly-card">
+            <mat-card-content>
+              <mat-icon color="warn">error_outline</mat-icon>
+              <span>
+                This task requires the <strong>{{ t.requiredRole }}</strong> role. You are viewing it read-only — completion is not available to you.
+              </span>
+            </mat-card-content>
+          </mat-card>
+        }
+
+        <!-- Application summary (read-only) + documents -->
         @if (application(); as app) {
-          <mat-card appearance="outlined">
+          <mat-card appearance="outlined" class="summary-card">
             <mat-card-header>
-              <mat-card-title>Application Details</mat-card-title>
+              <mat-card-title>Application Summary</mat-card-title>
+              <mat-card-subtitle>{{ app.referenceNumber }}</mat-card-subtitle>
             </mat-card-header>
             <mat-card-content>
               <mat-list>
                 <mat-list-item>
-                  <mat-icon matListItemIcon>tag</mat-icon>
-                  <span matListItemTitle>Reference</span>
-                  <span matListItemMeta><code>{{ app.referenceNumber }}</code></span>
+                  <mat-icon matListItemIcon>person</mat-icon>
+                  <span matListItemTitle>Applicant</span>
+                  <span matListItemMeta class="meta-bold">
+                    {{ app.applicant?.fullName }} {{ app.applicant?.fatherName }}
+                  </span>
                 </mat-list-item>
                 <mat-divider />
                 <mat-list-item>
@@ -126,26 +148,18 @@
                 <mat-divider />
                 <mat-list-item>
                   <mat-icon matListItemIcon>category</mat-icon>
-                  <span matListItemTitle>Category</span>
-                  <span matListItemMeta>{{ app.serviceCategory }}</span>
+                  <span matListItemTitle>Type</span>
+                  <span matListItemMeta>{{ app.serviceCategory || '—' }}</span>
                 </mat-list-item>
                 <mat-divider />
-                <mat-list-item>
-                  <mat-icon matListItemIcon>flag</mat-icon>
-                  <span matListItemTitle>Status</span>
-                  <span matListItemMeta>
-                    <app-status-badge [status]="app.applicationStatus" />
-                  </span>
-                </mat-list-item>
-                @if (app.applicant) {
-                  <mat-divider />
+                @if (t.context) {
                   <mat-list-item>
-                    <mat-icon matListItemIcon>person</mat-icon>
-                    <span matListItemTitle>Applicant</span>
-                    <span matListItemMeta>{{ app.applicant.fullName }} {{ app.applicant.fatherName }}</span>
+                    <mat-icon matListItemIcon>settings</mat-icon>
+                    <span matListItemTitle>Processing Option</span>
+                    <span matListItemMeta>{{ t.context.processingOption || '—' }}</span>
                   </mat-list-item>
+                  <mat-divider />
                 }
-                <mat-divider />
                 <mat-list-item>
                   <mat-icon matListItemIcon>event</mat-icon>
                   <span matListItemTitle>Submitted</span>
@@ -153,12 +167,39 @@
                 </mat-list-item>
               </mat-list>
             </mat-card-content>
-            <mat-card-actions>
-              <button mat-stroked-button type="button" (click)="viewApplication()">
-                <mat-icon>open_in_new</mat-icon>
-                View full application
-              </button>
-            </mat-card-actions>
+
+            <!-- Submitted documents -->
+            @if (app.documents.length > 0) {
+              <mat-divider />
+              <div class="documents-section">
+                <h3 class="documents-title">Submitted Documents</h3>
+                <ul class="documents-list">
+                  @for (doc of app.documents; track doc.id) {
+                    <li class="document-item">
+                      <div class="document-item__info">
+                        <mat-icon class="document-item__icon">insert_drive_file</mat-icon>
+                        <div class="document-item__text">
+                          <div class="document-item__name">{{ doc.originalFileName }}</div>
+                          <div class="document-item__meta">
+                            <span>{{ doc.contentType }}</span>
+                            <span>·</span>
+                            <span>{{ humanSize(doc.size) }}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="document-item__actions">
+                        <button mat-icon-button type="button" (click)="previewDocument(doc)" matTooltip="Preview">
+                          <mat-icon>remove_red_eye</mat-icon>
+                        </button>
+                        <button mat-icon-button type="button" (click)="downloadDocument(doc)" matTooltip="Download">
+                          <mat-icon>download</mat-icon>
+                        </button>
+                      </div>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
           </mat-card>
         }
 
@@ -201,6 +242,118 @@
               }
             </mat-card-content>
           </mat-card>
+        }
+
+        <!-- Form section -->
+        @if (this.hasForm()) {
+          <mat-card appearance="outlined" class="form-card">
+            <mat-card-header>
+              <mat-card-title>Task Form</mat-card-title>
+              <mat-card-subtitle>Pre-filled with existing variables</mat-card-subtitle>
+            </mat-card-header>
+            <mat-card-content>
+              @if (this.isReadOnly()) {
+                <div class="form-readonly">
+                  <mat-icon>lock</mat-icon>
+                  <span>Form is read-only — you lack the required role to submit.</span>
+                </div>
+              }
+              <ethio-form
+                [schema]="t.formSchema"
+                [data]="formValues()"
+                (submitted)="onFormSubmitted($event)"
+                (validationFailed)="onFormInvalid($event)"
+                (renderError)="onRenderError($event)"
+                (fileFields)="onFormJsFileFields($event)"
+                (valueChanged)="onFormChanged($event)"
+              />
+            </mat-card-content>
+            <mat-card-actions class="form-card__actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                [disabled]="this.isReadOnly() || submitting() || completing()"
+                (click)="onFormSubmitted(formValues())"
+              >
+                <mat-icon>check_circle</mat-icon>
+                {{ submitButtonLabel() }}
+              </button>
+            </mat-card-actions>
+          </mat-card>
+
+          <!-- File upload fields for form filepicker components -->
+          @if (this.formJsFileFields().length > 0) {
+            <mat-card appearance="outlined" class="files-card">
+              <mat-card-header>
+                <mat-card-title>Attachments</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                @for (field of this.formJsFileFields(); track field.key) {
+                  <div class="file-field-wrapper">
+                    <label class="file-field__label">{{ field.label || field.key }}</label>
+                    @if (field.required) {
+                      <span class="file-field__required">required</span>
+                    }
+                    <app-multi-file-upload-field
+                      [submissionId]="application()?.applicationId || newId()"
+                      [fieldKey]="field.key"
+                      [fieldLabel]="field.label || field.key"
+                      [multiple]="field.multiple"
+                      [accept]="field.accept ?? null"
+                      [maxFiles]="field.maxFiles ?? null"
+                      [maxFileSizeMb]="field.maxFileSizeMb ?? null"
+                      [maxTotalSizeMb]="field.maxTotalSizeMb ?? null"
+                      [readOnly]="this.isReadOnly()"
+                      (filesChanged)="onMultiFileChanged(field.key, $event)"
+                    />
+                  </div>
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+        } @else {
+          <!-- No form: plain Complete button -->
+          <mat-card appearance="outlined" class="complete-card">
+            <mat-card-content>
+              <p class="complete-hint">
+                No form is bound to this task. Complete it to advance the process.
+              </p>
+            </mat-card-content>
+            <mat-card-actions>
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                [disabled]="this.isReadOnly() || completing()"
+                (click)="openCompleteDialog()"
+              >
+                <mat-icon>check_circle</mat-icon>
+                Complete Task
+              </button>
+            </mat-card-actions>
+          </mat-card>
+        }
+
+        <!-- Advanced panel: Extra variables (JSON) — ADMIN only -->
+        @if (this.showAdvanced()) {
+          <mat-expansion-panel class="advanced-panel">
+            <mat-expansion-panel-header>
+              <mat-panel-title>Advanced variables (JSON)</mat-panel-title>
+              <mat-panel-description>ADMIN only</mat-panel-description>
+            </mat-expansion-panel-header>
+            <mat-form-field appearance="outline" class="vars-field" subscriptSizing="dynamic">
+              <mat-label>Extra variables (JSON, optional)</mat-label>
+              <textarea
+                matInput
+                rows="4"
+                [ngModel]="advancedJson()"
+                (ngModelChange)="advancedJson.set($event)"
+                placeholder='{"key": "value"}'
+              ></textarea>
+              <mat-hint>Merged into the completion variables on submit.</mat-hint>
+            </mat-form-field>
+          </mat-expansion-panel>
         }
       </div>
 
@@ -278,7 +431,7 @@
                 }
               </button>
             }
-            @if (canComplete()) {
+            @if (canComplete() && !this.hasForm()) {
               <button
                 mat-flat-button
                 color="primary"
@@ -287,7 +440,7 @@
                 (click)="openCompleteDialog()"
               >
                 <mat-icon>check_circle</mat-icon>
-                Complete task
+                Complete Task
               </button>
             }
             @if (canResubmit()) {

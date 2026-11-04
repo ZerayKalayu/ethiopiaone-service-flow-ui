@@ -209,9 +209,210 @@
             </mat-card-content>
           </mat-card>
         }
-      </div>
 
-      <aside class="review-sidebar">
+        <!-- Comments -->
+        @if (app; as application) {
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Comments</mat-card-title>
+            <mat-card-subtitle>Internal and citizen-visible notes</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (loadingComments()) {
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            } @else if (errorComments()) {
+              <p class="feedback-error">{{ errorComments() }}</p>
+            } @else {
+              @if (comments().length) {
+                <mat-list>
+                  @for (c of comments(); track trackByComment($index, c)) {
+                    <mat-list-item class="comment-item">
+                      <div class="comment-item__header">
+                        <span class="comment-item__author">{{ c.authorRole }}</span>
+                        <span class="comment-item__badge" [class.visible]="c.visibility === 'CITIZEN_VISIBLE'">
+                          {{ visibilityLabel(c.visibility) }}
+                        </span>
+                        <span class="comment-item__time">{{ c.createdAt | date: 'MMM d, y, h:mm a' }}</span>
+                      </div>
+                      <p class="comment-item__body">{{ c.body }}</p>
+                    </mat-list-item>
+                    <mat-divider />
+                  }
+                </mat-list>
+              } @else {
+                <p class="feedback-empty">No comments yet.</p>
+              }
+
+              <div class="comment-form">
+                <mat-form-field appearance="outline" class="comment-form__field">
+                  <mat-label>Add comment</mat-label>
+                  <textarea
+                    matInput
+                    [(ngModel)]="newCommentBody"
+                    rows="3"
+                    placeholder="Type your comment…"
+                  ></textarea>
+                  <mat-hint>{{ newCommentBody().length }} characters</mat-hint>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="comment-form__visibility">
+                  <mat-label>Visibility</mat-label>
+                  <mat-select [(ngModel)]="newCommentVisibility">
+                    <mat-option [value]="CommentVisibility.INTERNAL">Internal (officers only)</mat-option>
+                    <mat-option [value]="CommentVisibility.CITIZEN_VISIBLE">Citizen visible</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  color="primary"
+                  (click)="addComment()"
+                  [disabled]="!newCommentBody().trim() || loadingComments()"
+                >
+                  Add comment
+                </button>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Info requests -->
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <mat-card-title>Information Requests</mat-card-title>
+            <mat-card-subtitle>Request documents, payments, or field corrections from the citizen</mat-card-subtitle>
+          </mat-card-header>
+          <mat-card-content>
+            @if (loadingInfoRequests()) {
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            } @else if (errorInfoRequests()) {
+              <p class="feedback-error">{{ errorInfoRequests() }}</p>
+            } @else {
+              @if (infoRequests().length) {
+                @for (req of infoRequests(); track trackByInfoRequest($index, req)) {
+                  <mat-expansion-panel class="info-request-panel">
+                    <mat-expansion-panel-header>
+                      <div class="info-request-header">
+                        <span class="info-request-header__id">{{ req.id }}</span>
+                        <span class="info-request-header__status" [class]="'status-' + req.status.toLowerCase()">
+                          {{ statusLabel(req.status) }}
+                        </span>
+                        <span class="info-request-header__requested">Requested by {{ req.requestedBy }}</span>
+                        @if (req.dueDate) {
+                          <span class="info-request-header__due">Due {{ req.dueDate | date: 'MMM d, y' }}</span>
+                        }
+                      </div>
+                    </mat-expansion-panel-header>
+                    <mat-card-content>
+                      @if (req.items.length === 0) {
+                        <p class="info-request-empty">No items.</p>
+                      }
+                      <mat-list>
+                        @for (item of req.items; track trackByItem($index, item)) {
+                          <mat-list-item class="info-item">
+                            <mat-icon matListItemIcon>
+                              @switch (item.kind) {
+                                @case ('DOCUMENT') { description }
+                                @case ('PAYMENT') { payments }
+                                @default { edit }
+                              }
+                            </mat-icon>
+                            <span matListItemTitle>{{ item.label }}</span>
+                            <span matListItemMeta>
+                              {{ kindLabel(item.kind) }} · {{ item.required ? 'Required' : 'Optional' }}
+                              @if (item.fulfilled) { · <span class="fulfilled">Fulfilled</span> }
+                            </span>
+                            @if (!item.fulfilled && expandingInfoRequest() === req.id) {
+                              <div class="info-item__respond">
+                                <mat-form-field appearance="outline">
+                                  <mat-label>Submitted file IDs (comma-separated)</mat-label>
+                                  <input matInput [ngModel]="responseFileIdsInput()" (ngModelChange)="responseFileIdsInput.set($event)" placeholder="file-id-1, file-id-2" />
+                                </mat-form-field>
+                                <button mat-stroked-button type="button" color="primary" (click)="submitItemResponse()">
+                                  Submit
+                                </button>
+                                <button mat-button type="button" (click)="respondingItem.set(null)">Cancel</button>
+                              </div>
+                            } @else if (!item.fulfilled) {
+                              <button mat-button type="button" color="warn" (click)="respondToItem(req.id, item.id)">
+                                Respond
+                              </button>
+                            }
+                          </mat-list-item>
+                          <mat-divider />
+                        }
+                      </mat-list>
+                    </mat-card-content>
+                  </mat-expansion-panel>
+                }
+              } @else {
+                <p class="feedback-empty">No info requests yet.</p>
+              }
+
+              <div class="info-request-form">
+                <h4 class="form-section-title">Create info request</h4>
+                <div class="item-kind-selector">
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="addInfoRequestItem(InfoRequestItemKind.DOCUMENT, 'Document', true)"
+                  >
+                    <mat-icon>description</mat-icon>
+                    Document
+                  </button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="addInfoRequestItem(InfoRequestItemKind.PAYMENT, 'Payment', true)"
+                  >
+                    <mat-icon>payments</mat-icon>
+                    Payment
+                  </button>
+                  <button
+                    mat-stroked-button
+                    type="button"
+                    (click)="addInfoRequestItem(InfoRequestItemKind.FIELD_CORRECTION, 'Field correction', true)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                    Field correction
+                  </button>
+                </div>
+
+                @if (newInfoRequestItems().length) {
+                  <mat-list class="pending-items">
+                    @for (item of newInfoRequestItems(); track $index; let i = $index) {
+                      <mat-list-item class="pending-item">
+                        <span matListItemTitle>{{ kindLabel(item.kind) }}: {{ item.label }}</span>
+                        <span matListItemMeta>{{ item.required ? 'Required' : 'Optional' }}</span>
+                        <button mat-icon-button type="button" (click)="removeInfoRequestItem(i)">
+                          <mat-icon>delete</mat-icon>
+                        </button>
+                      </mat-list-item>
+                    }
+                  </mat-list>
+                }
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Due date (optional)</mat-label>
+                  <input matInput type="date" [(ngModel)]="newInfoRequestDueDate" />
+                </mat-form-field>
+
+                <button
+                  mat-stroked-button
+                  type="button"
+                  color="primary"
+                  (click)="createInfoRequest()"
+                  [disabled]="newInfoRequestItems().length === 0 || loadingInfoRequests()"
+                >
+                  Create info request
+                </button>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+
+    <aside class="review-sidebar">
         <mat-card appearance="outlined">
           <mat-card-header>
             <mat-card-title>Documents</mat-card-title>

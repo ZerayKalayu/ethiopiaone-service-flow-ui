@@ -81,12 +81,17 @@ export class MultiFileUploadService {
    */
   private rethrow(action: string, error: unknown): Observable<never> {
     const httpError = error as HttpErrorResponse | undefined;
+    const backendError = httpError?.error as {
+      errors?: Array<{ fileName: string; error: string; code: string }>;
+      message?: string;
+    } | null;
+    const perFileErrors = backendError?.errors ?? [];
     const message =
-      (typeof httpError?.error === 'object' && httpError.error !== null
-        ? (httpError.error as { message?: string }).message
-        : null) ??
-      httpError?.message ??
+      backendError?.message ?? httpError?.message ??
       'Unknown error';
-    return throwError(() => new Error(`Could not ${action}: ${message}`));
+    const err = new Error(`Could not ${action}: ${message}`);
+    (err as { perFileErrors?: Array<{ fileName: string; error: string; code: string }> }).perFileErrors =
+      perFileErrors;
+    return throwError(() => err);
   }
 }

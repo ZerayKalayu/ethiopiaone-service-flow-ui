@@ -591,6 +591,10 @@ export class OperateInstanceViewComponent implements AfterViewInit, OnDestroy {
     ]);
   }
 
+  openTaskInTaskList(task: CustomWfTask): void {
+    void this.router.navigate(['/tasks', String(task.id)]);
+  }
+
   /** Number of ACTIVE tokens currently parked on the element (Operate shows this in the token). */
   private activeTokenCountFor(elementId: string): number {
     const tokens = this.liveTokens ?? this.instance()?.tokens ?? [];
